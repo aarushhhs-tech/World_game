@@ -305,6 +305,19 @@ function normalizeOrder(t) {
 function directOrder(t, k, i) {
   t = normalizeOrder(t);
   if (/restore democracy/.test(t)) return 'restore';
+  if (/^(pause|pause time|stop time)$/.test(t)) return 'clock:0';
+  if (/^(resume|resume time|normal speed)$/.test(t)) return 'clock:45';
+  if (/^(speed up time|fast forward)$/.test(t)) return 'clock:8';
+  if (/^(slow down time)$/.test(t)) return 'clock:45';
+  if (/^(advance time|next month|advance one month)$/.test(t)) return 'turn';
+  if (/^(save|save game|save campaign)$/.test(t)) return 'save';
+  if (/^(show|open|view) (the |my )?(world map|map)$/.test(t)) return 'zoom:0';
+  if (/^(show|open|view) (the |my )?(military|army|navy|air force)$/.test(t)) return 'military';
+  if (/^(show|open|view) (the |my )?(economy|budget|treasury|stock market)$/.test(t)) return 'economy';
+  if (/^(show|open|view) (the |my )?(research|technology|science)$/.test(t)) return 'science';
+  if (/^(show|open|view) (the |my )?(parliament|congress|assembly)$/.test(t)) return 'assembly';
+  if (/^(show|open|view) (the |my )?(resources|energy)$/.test(t)) return 'resources';
+  if (/^(show|open|view) (the |my )?(settings|configuration)$/.test(t)) return 'settings';
   if (/new game|start over/.test(t)) return 'setup';
   if (/press conference/.test(t)) return 'meet:press';
   if (/address (the )?nation/.test(t)) return 'meet:address';
@@ -431,6 +444,10 @@ async function issue(text, context = '') {
     i = S.regions.findIndex((r) => t.includes(r.n.toLowerCase())),
     direct = context ? '' : directOrder(t, k, i);
   if (direct && /^(assembly|resources|science|economy|fortune):?/.test(direct) && !/^(open|show|view)\b/i.test(text)) direct = '';
+  if (!context && /^(clock:|turn$|save$|settings$|zoom:)/.test(direct)) { $('#order').value=''; return act(direct); }
+  if (!context && /^(open|show|view) (the )?(world )?sandbox$/.test(t) && typeof sandboxPanel==='function') { $('#order').value=''; return sandboxPanel(); }
+  const modeMatch = !context && t.match(/^(?:switch to|enable|enter|set mode to) (realistic|sandbox|god)(?: mode)?$/);
+  if (modeMatch && typeof sandboxState==='function') { checkpoint(); sandboxState(); S.threads.sandboxMode=[['mode',modeMatch[1]]]; save(); $('#order').value=''; return toast('Mode: '+modeMatch[1]); }
   let match = t.match(/\$?\s*([\d,.]+)\s*(trillion|billion|million|[btm])\b/),
     cost = context
       ? 0
@@ -555,6 +572,6 @@ function responseDialog(r, title, official = false, cost = 0) {
             '%</p>'
           : '') +
       label('Follow-up orders') +
-      followups() + (r.worldChanges?.length ? '<h3>Custom world developments</h3>' + r.worldChanges.map(x => '<p><b>' + esc(x.name) + '</b> · ' + esc(x.status) + '<br>' + esc(x.detail) + '</p>').join('') : ''),
+      followups() + '<form id="customFollowup"><label>Issue any follow-up order<input id="customFollowupText" maxlength="600" placeholder="Type your next presidential command"></label><button type="submit">Execute follow-up</button></form>' + (r.worldChanges?.length ? '<h3>Custom world developments</h3>' + r.worldChanges.map(x => '<p><b>' + esc(x.name) + '</b> · ' + esc(x.status) + '<br>' + esc(x.detail) + '</p>').join('') : ''),
   );
 }
