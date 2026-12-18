@@ -1420,3 +1420,29 @@ html.contrast #earth {
 [hidden] {
   display: none !important;
 }
+
+/* Sovereign visual polish: appearance only, no dashboard grid changes. */
+:root{--bg:#080e17;--panel:#101b29;--line:#293b50;--mid:#17283a;--gold:#eac58a;--text:#edf3fa;--muted:#a6b7c9}
+body>header{background:linear-gradient(105deg,#152638,#0c1522 58%,#121e2d);border-bottom:1px solid #b9986240;box-shadow:0 3px 18px #0004}
+.brand{color:#eac58a;letter-spacing:.075em;text-shadow:0 0 20px #eac58a24}
+body>nav{background:linear-gradient(180deg,#101d2b,#0b1420);border-right:1px solid #314157}
+nav button{border-radius:9px;color:#a9bacd}
+nav button.active,nav .active{background:#24374b;color:#f2d29b}
+#stats{background:linear-gradient(180deg,#152435,#0e1927);border-bottom:1px solid #35475c}
+#stats b{font-variant-numeric:tabular-nums;letter-spacing:-.025em}
+#stats small{color:#aebfd0}
+#map{background:radial-gradient(ellipse at 50% 45%,#18374c,#081522 85%)}
+#mapTools button,#zoom button,#legend{background:#101d2ee8;border-color:#43546b;box-shadow:0 3px 12px #0003}
+#brief{background:linear-gradient(165deg,#142232,#0d1724 65%);border-left:1px solid #394a5e}
+.news{border-radius:7px}
+.news b{color:#edf3fa;line-height:1.45}
+.news .photo{border-radius:6px;box-shadow:0 2px 8px #0004}
+.newshead h3{color:#eac58a;letter-spacing:.055em}
+#command{background:linear-gradient(110deg,#1b2c40,#101b2b);border-color:#9b805766;box-shadow:0 4px 20px #0005}
+#order::placeholder{color:#9bafc3}
+#command:focus-within{border-color:#eac58a;box-shadow:0 0 0 2px #eac58a22}
+button.gold{background:linear-gradient(135deg,#f2d49d,#cba365);color:#18202a;border-color:#f2d49d;font-weight:700}
+button.gold:not(:disabled):hover{background:#f6dba9;color:#101923}
+dialog,#sheet{border-color:#53657a;box-shadow:0 18px 60px #0007}
+footer{background:#0c1623;color:#a9bacd}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #eac58a;outline-offset:2px}
