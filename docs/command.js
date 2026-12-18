@@ -468,9 +468,35 @@ function applyEffects(e) {
     settle(r);
   }
 }
+function territoryOrder(text) {
+ const t=text.toLowerCase();
+ if(!/^(?:i want to |please )?(?:take over|annex|occupy|conquer|capture|invade|return|sell|transfer)\b/.test(t))return false;
+ const entries=ids.flatMap(k=>atlas[k].a.map((a,i)=>[k+':'+i,a[0]]));
+ const exact=entries.filter(([id,n])=>(' '+t.replace(/[^a-z0-9 ]/g,' ')+' ').includes(' '+n.toLowerCase()+' '));
+ if(!exact.length)return false;
+ const country=targetFor(t);
+ const candidates=exact.filter(x=>!country||x[0].startsWith(country+':'));
+ const chosen=(candidates.length?candidates:exact).sort((a,b)=>b[1].length-a[1].length);
+ if(chosen.length>1&&chosen[0][1].length===chosen[1][1].length){toast('Specify the state and its country.');return true;}
+ const [key,label]=chosen[0], [origin,index]=key.split(':');
+ S.threads.territoryOwners ||= {};
+ const old=S.threads.territoryOwners[key]||origin;
+ const returning=/^return\b/.test(t), selling=/^(sell|transfer)\b/.test(t);
+ const owner=returning?origin:selling?country:S.home;
+ if(!owner||owner===old){toast('No territorial change requested or region already controlled.');return true;}
+ if(selling&&old!==S.home){toast('You do not control that region.');return true;}
+ const mode=S.threads.sandboxMode?.[0]?.[1]||'realistic';
+ if(mode==='realistic'){notice('Territorial proposal: '+label+' to '+raw(owner)+' · requires settlement',[origin,owner],true);save();render();toast('Territorial proposal recorded; switch to sandbox for direct ownership changes.');return true;}
+ checkpoint();
+ S.threads.territoryOwners[key]=owner;
+ notice(label+' transferred from '+raw(old)+' to '+raw(owner),[old,owner],true);
+ if(mode!=='god'){if(old!==S.home)relations(old,-12);change({approval:2,stability:-2});}
+ syncWorld();save();render();toast(label+' is now controlled by '+raw(owner));return true;
+}
 async function issue(text, context = '') {
   text = text.trim().slice(0, 600);
   if (!text || busy || S.ending) return;
+  if (!context && territoryOrder(text)) { $('#order').value=''; return; }
   if (
     /give (me|myself)|win (the )?game|infinite money|unlimited cash|set (my )?(approval|wealth)|free nukes/i.test(
       text,
