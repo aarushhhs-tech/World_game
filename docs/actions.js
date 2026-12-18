@@ -455,3 +455,4 @@ if (innerWidth < 600) {
   $('#order').placeholder = 'Issue a command…';
 }
 render();
+clockSet(45);
