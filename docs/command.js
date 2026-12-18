@@ -175,6 +175,8 @@ async function requestBrief(text, k, i, context = '') {
   let state = {
     memory: S.memory.slice(0, 8),
     customWorld: (S.threads.sandbox || []).slice(-20),
+    customEntities: (S.threads.sandboxEntities || []).slice(-20),
+    sandboxMode: S.threads.sandboxMode?.[0]?.[1] || 'sandbox',
     recentOrders: S.aiLog.slice(0, 6).map(a => [a.input, a.result?.narration]),
     promises: S.favors,
     actor: context === 'world' ? agentPacket() : context ? npcName(context) : S.player.n,
@@ -348,6 +350,7 @@ async function issue(text, context = '') {
     k = ids.includes(context) ? context : targetFor(text),
     i = S.regions.findIndex((r) => t.includes(r.n.toLowerCase())),
     direct = context ? '' : directOrder(t, k, i);
+  if (endpoint && direct && /^(assembly|resources|science|economy|fortune):?/.test(direct) && !/^(open|show|view)\b/i.test(text)) direct = '';
   let match = t.match(/\$?\s*([\d,.]+)\s*(trillion|billion|million|[btm])\b/),
     cost = context
       ? 0
