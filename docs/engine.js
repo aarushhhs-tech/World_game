@@ -69,9 +69,23 @@ function evolvingLeadership(){
 }
 function historicalMonth(){
  evolvingLeadership();
- if(S.m%4!==0)return;
- const event=historicalScenarios[(Math.floor(S.m/4)-1)%historicalScenarios.length];
- change(event[2]);notice('Historical inspiration · '+event[0]+' — '+event[1],[S.home],true);
+ if(S.m%2!==0)return;
+ const home=raw(S.home), stats=S.s;
+ const partners=ids.filter(k=>k!==S.home&&S.world[k]);
+ const partner=partners[dice(partners.length)]||partners[0];
+ const foreign=partner?raw(partner):'foreign governments';
+ const headlines=[];
+ if(stats.inflation>5)headlines.push(home+' faces renewed cost-of-living pressure as inflation reaches '+round(stats.inflation)+'%.');
+ if(stats.approval<45)headlines.push('Opposition in '+home+' calls for a policy rethink as presidential approval falls below 45%.');
+ if(stats.approval>75)headlines.push('Government in '+home+' enjoys strong public support, with approval at '+round(stats.approval)+'%.');
+ if(stats.cash<100)headlines.push('Budget analysts in '+home+' warn of limited treasury reserves.');
+ if(S.wars.length)headlines.push('International observers call for diplomatic talks amid '+S.wars.length+' active conflicts in the simulated world.');
+ if(partner&&rel(partner)<-25)headlines.push('Diplomatic tensions between '+home+' and '+foreign+' raise concerns over future cooperation.');
+ if(partner&&rel(partner)>25)headlines.push(home+' and '+foreign+' face growing calls for closer economic cooperation.');
+ const transfers=Object.entries(S.threads.territoryOwners||{});
+ if(transfers.length){const [key,owner]=transfers[transfers.length-1];const [k,i]=key.split(':');if(atlas[k]?.a[i])headlines.push('Diplomats assess the status of '+atlas[k].a[i][0]+', currently controlled by '+raw(owner)+' in this timeline.');}
+ if(!headlines.length)headlines.push('Economic outlook in '+home+': unemployment stands at '+round(stats.jobs)+'%, with analysts watching upcoming policy decisions.');
+ notice('SIMULATED NEWS · '+(headlines[dice(headlines.length)]||headlines[0]),[S.home,...(partner?[partner]:[])],true);
 }
 function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profile = {}) {
   rngState = profile.seed || Math.floor(Math.random() * 2 ** 31) + 1;
