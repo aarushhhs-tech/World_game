@@ -1,0 +1,498 @@
+'use strict';
+// A mandate lasts 48 months. Currency is billions of simulation dollars.
+// All mutations pass through the engine. The model never writes state directly.
+const roles = ['Defense', 'Finance', 'Foreign affairs', 'Intelligence', 'Chief of staff'];
+const statNames = {
+  approval: 'Approval',
+  stability: 'Stability',
+  gdp: 'GDP',
+  inflation: 'Inflation',
+  jobs: 'Unemployment',
+  debt: 'Debt',
+  strength: 'Military',
+  order: 'Public order',
+  rep: 'Reputation',
+  corrupt: 'Corruption',
+  power: 'Personal power',
+  cash: 'Treasury',
+  loyalty: 'General loyalty',
+  supply: 'Supply',
+  morale: 'Morale',
+  rival: 'Opposition',
+  wealth: 'Net worth',
+  trust: 'Media trust',
+  relations: 'Foreign ties',
+};
+const strats = [
+  'Guard shipping lanes before committing ground forces.',
+  'Borrowing buys time. Watch the interest bill.',
+  'Trade first. Offer a pact when relations reach +25.',
+  'Check loyalty before granting emergency powers.',
+  'Districts vote locally. Visit states that are close to 50%.',
+];
+const historyKeys = Object.keys(statNames),
+  saveKey = 'sovereign.1';
+let election = [],
+  result = '',
+  memorySave = '',
+  activeEvent = false;
+function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profile = {}) {
+  rngState = profile.seed || Math.floor(Math.random() * 2 ** 31) + 1;
+  const world = makeWorld(home),
+    me = world[home],
+    mil = scenario === 3,
+    rich = scenario === 2,
+    weak = scenario === 1,
+    rev = scenario === 4;
+  let g = home === 'USA' ? 28740 : Math.max(75, me.gdp);
+  S = {
+    v: 2,
+    seed: rngState,
+    rng: rngState,
+    home,
+    name: nm.trim().slice(0, 35) || atlas[home].n,
+    gov,
+    scenario,
+    level,
+    world,
+    m: 0,
+    ap: 6,
+    used: [],
+    s: {
+      approval: weak ? 43 : rev ? 52 : 64,
+      stability: rev ? 40 : weak ? 49 : 78,
+      gdp: g,
+      inflation: weak ? 11 : 3.2,
+      jobs: weak ? 14 : 5.3,
+      debt: round(g * (weak ? 1.2 : 0.56)),
+      strength: 0,
+      order: rev ? 44 : 79,
+      rep: mil ? 32 : 68,
+      corrupt: rich ? 72 : 23,
+      power: gov >= 2 ? 68 : mil ? 56 : 32,
+      cash: weak ? 70 : rich ? 1800 : home === 'USA' ? 842 : Math.max(145, round(g * 0.055)),
+      loyalty: mil ? 90 : 73,
+      supply: 84,
+      morale: 78,
+      rival: 36,
+      wealth: 6,
+      trust: 61,
+      relations: 50,
+    },
+    policy: {
+      tax: 24,
+      rate: 4,
+      reg: 45,
+      tariff: 6,
+      trade: 0,
+      health: 8,
+      education: 8,
+      police: 6,
+      defense: 12,
+      welfare: 7,
+      media: 86,
+      migration: 45,
+    },
+    tech: home === 'USA' ? 8 : me.tech,
+    units: [],
+    lab: me.nukes > 0 ? 3 : 0,
+    queue: [],
+    regions: [],
+    ministers: roles.map((role, i) => ({
+      role,
+      n: person(246 + i),
+      loy: 54 + dice(37),
+      skill: 42 + dice(52),
+      amb: 15 + dice(77),
+    })),
+    opponent: person(176),
+    decrees: gov === 3 ? [0, 1] : [],
+    poll: 0,
+    wars: [],
+    pacts: [],
+    sanctions: [],
+    pending: [],
+    trade: [],
+    embargo: [],
+    intel: {},
+    shares: [110, 138, 92, 112, 98, 86].map((p) => ({
+      p,
+      delta: 0,
+      owned: 0,
+      nat: false,
+      bubble: 0,
+      regulated: false,
+    })),
+    events: [0],
+    pendingEvents: [],
+    seen: [0],
+    summit: -1,
+    log: [],
+    summary: '',
+    story: [],
+    medals: [],
+    decisions: [],
+    history: {},
+    flashes: [],
+    effects: [],
+    ending: '',
+    fallout: 0,
+    front: 0,
+    threads: {},
+    suggest: [],
+    last: '',
+    voted: [],
+    chain: 0,
+  };
+  S.regions = makeRegions(home, S.s.approval);
+  let r = S.regions.find((r) => r.n === 'California') || S.regions[0];
+  r.problem = 'Labor strike';
+  r.unrest = 46;
+  if (weak || rev)
+    for (let i = 1; i < Math.min(S.regions.length, 6); i++) {
+      let r = S.regions[i];
+      r.problem = pick(problems);
+      r.unrest = 36 + dice(25);
+    }
+  initializeSystems(profile);
+  equip(mil);
+  let pair = ['SDN', 'SDS', 'ETH'].filter((k) => k !== home).slice(0, 2);
+  startWar(...pair);
+  syncWorld();
+  me.growth = 2.4;
+  for (let k of historyKeys)
+    S.history[k] = Array.from({ length: 12 }, (_, i) =>
+      round(Math.max(0, S.s[k] * (1 + Math.sin(i * 1.83 + k.length) * 0.04 - (11 - i) * 0.005))),
+    );
+  snapshot();
+  notice('A new administration takes office in ' + S.name, [home]);
+  notice('Shipping delays spread as dockworkers plan walkout', [home]);
+  notice('Naval drills intensify in the western Pacific', ['CHN', 'JPN']);
+  notice('Technology shares surge on new chip orders', []);
+  notice('Delegates prepare for the G20 summit', []);
+  layer = 0;
+  selected = '';
+  region = -1;
+  view = '';
+  tab = '';
+  z = 1;
+  cx = innerWidth < 650 ? geo(home)[0] : 18800;
+  cy = 10500;
+  voteMap = false;
+  activeEvent = false;
+}
+function syncWorld() {
+  const a = S.world[S.home],
+    s = S.s;
+  s.wealth = round(
+    S.player.liquid +
+      S.player.hidden +
+      S.player.assets.reduce((n, i) => n + luxury[i][1], 0) +
+      S.player.business * 15,
+  );
+  s.relations = round(50 + sum(S.agents.map((k) => rel(k))) / 20);
+  a.leader = S.player.n;
+  a.gov = govs[S.gov];
+  a.trait = S.decrees.includes(0) ? 'Executive rule' : 'Incumbent';
+  a.force = [0, 1, 2].map((b) => int(sum(S.units.filter((u) => u.b === b).map(unitPower))));
+  a.nukes = sum(S.units.filter((u) => u.id === 24).map((u) => u.q));
+  a.tech = S.tech;
+  a.gdp = s.gdp;
+  a.stab = s.stability;
+  a.infl = s.inflation;
+  s.strength = sum(a.force);
+}
+function snapshot() {
+  for (let k of historyKeys) {
+    S.history[k].push(S.s[k]);
+    if (S.history[k].length > 160) S.history[k].shift();
+  }
+}
+function notice(t, ks = [], major = false) {
+  S.log.unshift({ t: String(t).slice(0, 300), ks, m: S.m, major });
+  if (S.log.length > 140) {
+    let item = S.log.pop();
+    S.summary = (S.summary + ' • ' + item.t).slice(-420);
+  }
+  if (major) S.decisions.unshift([S.m, String(t).slice(0, 240)]);
+}
+function newsFor(k) {
+  return (
+    S.log
+      .filter((a) => a.ks.includes(k))
+      .slice(0, 4)
+      .map((a) => '<p>' + esc(a.t) + '</p>')
+      .join('') || '<p>Station reports normal activity.</p>'
+  );
+}
+function award(n) {
+  if (!S.medals.includes(n)) {
+    S.medals.push(n);
+    notice('Achievement · ' + n);
+  }
+}
+function adjust(k, v) {
+  if (!historyKeys.includes(k) || !Number.isFinite(v)) return;
+  S.s[k] = round(
+    clamp(S.s[k] + v, k === 'gdp' ? 1 : 0, ['cash', 'debt', 'gdp', 'strength'].includes(k) ? 1e9 : 100),
+  );
+}
+function change(o) {
+  for (let [k, v] of Object.entries(o)) adjust(k, v);
+}
+function relations(k, d) {
+  if (k && k !== S.home) S.world[k].rel = clamp(int(rel(k) + d), -100, 100);
+}
+function reason(c = 0, key = '') {
+  return S.ending
+    ? 'Mandate ended'
+    : busy
+      ? 'Intel incoming'
+      : unlocked()
+        ? ''
+        : S.ap <= 0
+          ? 'End the turn to renew orders'
+          : S.s.cash < c
+            ? 'Insufficient treasury'
+            : key && S.used.includes(key)
+              ? 'Already issued this month'
+              : '';
+}
+function spend(c = 0, key = '') {
+  let why = reason(c, key);
+  if (why) {
+    toast(why);
+    return false;
+  }
+  checkpoint();
+  if (!unlocked()) {
+    S.ap--;
+    S.player.stress = clamp(S.player.stress + 1);
+    adjust('cash', -c);
+  }
+  if (key) S.used.push(key);
+  return true;
+}
+function finish(t, ks = [S.home], major = false) {
+  remember(t, ks, major);
+  syncWorld();
+  notice(t, ks, major);
+  checkEnd();
+  render();
+  toast(t);
+  introScenes(t);
+}
+function localReason(i, j) {
+  return j === 3 && !S.units.some((u) => u.b === 0 && u.loc === 'base')
+    ? 'No army unit at base'
+    : reason(localActs[j][1], 'l' + i + j);
+}
+function intervene(i, j) {
+  const r = S.regions[i],
+    [t, c, u, a, p] = localActs[j];
+  if (localReason(i, j) || !spend(c, 'l' + i + j)) return;
+  if (j === 3) S.units.find((u) => u.b === 0 && u.loc === 'base').loc = S.home + '.' + i;
+  if (j === 1) {
+    r.infra = clamp(r.infra + 14);
+    r.job = clamp(r.job - 2);
+  }
+  if ([6, 7].includes(j)) {
+    r.gov = person(dice(900));
+    r.loy = 85;
+    adjust('rep', -4);
+  }
+  if (j === 5 && r.loy < 35) {
+    r.loy += 14;
+    return finish('Governor refuses terms but agrees to keep talking.');
+  }
+  r.unrest = clamp(r.unrest + u);
+  r.app = clamp(r.app + a);
+  r.sep = clamp(r.sep + (j === 8 ? -24 : p));
+  r.crime = clamp(r.crime - (j === 2 ? 15 : 0));
+  r.loy = clamp(r.loy + (j === 5 ? 14 : j === 8 ? 6 : 0));
+  change({ approval: Math.sign(a) * 2, power: p, order: int(-u / 4), rep: j === 9 ? -6 : 0 });
+  settle(r);
+  finish(t + ' · ' + r.n);
+}
+function settle(r) {
+  if (r.unrest < 26 && r.problem) {
+    notice(r.n + ' resolves ' + r.problem.toLowerCase(), [S.home]);
+    r.age = 0;
+    r.problem = '';
+    adjust('stability', 2);
+    award('Crisis manager');
+  }
+}
+function unrestMonth() {
+  let s = S.s,
+    hard = S.level === 1,
+    crises = 0;
+  for (let [i, r] of S.regions.entries()) {
+    const garrison = S.units.some((u) => u.loc === S.home + '.' + i && u.b === 0);
+    r.app = clamp(int(r.app + (s.approval - r.app) * 0.13 + Math.min(2, r.budget) + dice(5) - 2));
+    r.unrest = clamp(
+      int(
+        r.unrest +
+          (r.problem ? (hard ? 5 : S.level === 3 ? 2 : 3) : -2) +
+          (s.order < 40 ? 3 : 0) +
+          S.decrees.length * 0.6 +
+          (r.app < 36 ? 3 : 0) -
+          r.budget * 2 -
+          (garrison ? 8 : 0),
+      ),
+    );
+    if (r.problem) {
+      r.age++;
+      r.sep = clamp(r.sep + (r.unrest > 54 ? 7 : -1));
+      r.app = clamp(r.app - 2);
+      if (r.unrest > 54) {
+        crises++;
+        if (crises <= 3) change({ order: -1, approval: -0.5, stability: r.unrest >= 70 ? -1.5 : -0.5 });
+        if (r.unrest >= 85 || r.sep > 85) {
+          notice('Civil war · ' + r.n + ' rebels seize the capital', [S.home]);
+          change({ loyalty: -2, gdp: -s.gdp * 0.003 });
+          r.problem = 'Armed rebellion';
+        }
+      }
+      settle(r);
+    }
+  }
+  if (hard ? S.m % 2 === 1 || dice(4) === 0 : S.m % (S.level === 3 ? 4 : 3) === 1 || dice(9) === 0) {
+    let pool = S.regions.filter((r) => !r.problem);
+    if (pool.length) {
+      let r = pick(pool);
+      r.problem = pick(problems);
+      r.unrest = clamp(r.unrest + 32);
+      if (r.problem === 'Governor defiance') r.loy = 20;
+      notice(r.n + ' · ' + r.problem, [S.home]);
+    }
+  }
+  if (!crises) change({ stability: 1, order: 1 });
+}
+function checkEnd() {
+  let s = S.s;
+  if (S.ending) return;
+  if (s.approval >= 85) award('Popular mandate');
+  if (S.trade.length >= 4) award('Trade architect');
+  if (S.power >= 90) award('Iron grip');
+  if (S.s.gdp > S.history.gdp[12] * 1.1) award('Economic expansion');
+  if (s.loyalty <= 8) S.ending = 'Military coup';
+  else if (s.stability <= 4 || s.order <= 3) S.ending = 'Revolution';
+  else if (s.corrupt >= 97 && s.power < 65) S.ending = 'Impeached';
+  else if (s.approval <= 5 && S.decrees.includes(0)) S.ending = 'Assassinated';
+  else if (s.approval <= 5) S.ending = 'Impeached';
+}
+function month() {
+  if (busy || S.ending) return;
+  if (S.crisis) return crisisRoom();
+  if (S.dyn) return dynamicEvent();
+  if (S.events.length) return showEvent();
+  if (S.summit >= 0) return summit();
+  checkpoint(true);
+  const s = S.s;
+  S.m++;
+  S.ap = 6;
+  S.used = [];
+  S.flashes = [];
+  S.suggest = [];
+  S.last = '';
+  financeMonth();
+  milMonth();
+  foreignMonth();
+  unrestMonth();
+  politicsMonth();
+  societyMonth();
+  agentMonth();
+  syncWorld();
+  snapshot();
+  checkEnd();
+  if (!S.ending && S.m >= S.term) {
+    if (S.decrees.includes(0)) {
+      S.ending = 'Executive rule survives';
+      award('Unbroken rule');
+    } else {
+      S.voted = S.regions.map((r) =>
+        round(clamp(0.55 * r.app + 0.32 * s.approval + 0.13 * (100 - s.rival) + dice(11) - 5 + S.poll)),
+      );
+      let win = sum(S.voted.map((v, i) => S.regions[i].share * (v >= 50 ? 1 : 0))) >= 0.5;
+      S.ending = win ? 'Re-elected' : 'Voted out';
+      if (win) award('Second mandate');
+    }
+  }
+  closePanel(false);
+  if (S.ending) {
+    render();
+    return;
+  }
+  drawEvents();
+  if (S.m % 6 === 0) S.summit = (S.m / 6 - 1) % 6;
+  render();
+  if (S.crisis) crisisRoom();
+  else if (S.alert) attackRoom();
+  else if (S.summit >= 0) summit();
+  else if (S.dyn) dynamicEvent();
+  else showEvent();
+}
+function encodeSave() {
+  return btoa(
+    Array.from(new TextEncoder().encode(JSON.stringify(S)), (b) => String.fromCharCode(b)).join(''),
+  );
+}
+function save() {
+  S.rng = rngState;
+  try {
+    localStorage.setItem(saveKey, JSON.stringify(S));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function loadSave(data) {
+  let a = JSON.parse(data, (k, v) => {
+    if (
+      ['__proto__', 'prototype', 'constructor'].includes(k) ||
+      (typeof v === 'number' && !Number.isFinite(v))
+    )
+      throw Error();
+    return v;
+  });
+  if (
+    a.v !== 2 ||
+    !ids.includes(a.home) ||
+    a.regions.length !== atlas[a.home].a.length ||
+    !Number.isInteger(a.m) ||
+    a.m < 0 ||
+    a.m > 144
+  )
+    throw Error();
+  const validLoc = (l) =>
+    l === 'base' ||
+    ids.includes(l) ||
+    (new RegExp('^' + a.home + '\\.\\d+$').test(l) && a.regions[+l.split('.')[1]]);
+  for (let k of ids) {
+    let w = a.world[k];
+    if (!w || !Number.isFinite(w.rel) || !blocs[w.bloc] || !Array.isArray(w.force) || w.force.length !== 3)
+      throw Error();
+  }
+  for (let k of historyKeys)
+    if (!Array.isArray(a.history[k]) || !Number.isFinite(a.s[k]) || a.s[k] < 0) throw Error();
+  if (
+    a.units.concat(a.queue).some((u) => !catalog[u.id] || u.q < 1 || !validLoc(u.loc)) ||
+    a.events.some((i) => !events[i]) ||
+    a.wars.some((w) => w.p.some((k) => !ids.includes(k)))
+  )
+    throw Error();
+  if (
+    !Array.isArray(a.shares) ||
+    a.shares.length !== 6 ||
+    !a.policy ||
+    !a.pendingEvents ||
+    !Array.isArray(a.log) ||
+    !Array.isArray(a.medals)
+  )
+    throw Error();
+  // Restore only data, never markup. For code imports validate shape against the live game.
+  validateSave(a);
+  S = a;
+  rngState = S.rng;
+}
