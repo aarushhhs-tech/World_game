@@ -145,5 +145,6 @@ body>style,body>script{display:none!important}
 (()=>{const b=document.createElement('button');b.type='button';b.textContent='World news';b.onclick=()=>{const d=document.createElement('dialog');d.style.cssText='background:#101d2c;color:white;padding:24px;max-width:520px;border:1px solid #edc074';d.innerHTML='<h2>Real-world news</h2><p>External news sources. These reports do not automatically alter your fictional campaign.</p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://www.reuters.com/world/">Reuters World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://apnews.com/world-news">Associated Press World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://news.un.org/en/">United Nations News</a></p><button>Close</button>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()};document.querySelector('header').append(b)})();
 </script>
 <script src="lobby.js"></script>
+<script src="dispatch-art.js"></script>
 </body>
 </html>
