@@ -36,6 +36,24 @@ let election = [],
   result = '',
   memorySave = '',
   activeEvent = false;
+// Historical reference scenario: real public figures as of January 2025.
+// All subsequent actions and outcomes are fictional simulation content.
+const historicalLeaders={USA:'Joe Biden',IND:'Narendra Modi',CHN:'Xi Jinping',RUS:'Vladimir Putin',GBR:'Keir Starmer',FRA:'Emmanuel Macron',CAN:'Justin Trudeau',MEX:'Claudia Sheinbaum',BRA:'Luiz Inácio Lula da Silva',ARG:'Javier Milei',TUR:'Recep Tayyip Erdoğan',UKR:'Volodymyr Zelenskyy',AUS:'Anthony Albanese',JPN:'Shigeru Ishiba',DEU:'Olaf Scholz',ITA:'Giorgia Meloni',ZAF:'Cyril Ramaphosa',IDN:'Prabowo Subianto',EGY:'Abdel Fattah el-Sisi'};
+const historicalScenarios=[
+ ['2008 global financial crisis','A simulated credit shock inspired by the 2008 financial crisis.',{gdp:-8, jobs:1,approval:-2}],
+ ['2021 global supply-chain disruption','A simulated shipping and supply bottleneck inspired by 2021.',{inflation:0.5,supply:-3}],
+ ['2022 energy price shock','A simulated energy-market disruption inspired by 2022.',{inflation:0.7,approval:-2}],
+ ['2015 Paris Agreement','A fictional new climate cooperation opportunity inspired by the Paris Agreement.',{rep:2}],
+ ['2020 pandemic preparedness','A fictional public-health preparedness challenge inspired by the COVID-19 pandemic.',{cash:-3,stability:-2}],
+ ['2016 Brexit referendum','A fictional trade-policy uncertainty scenario inspired by Brexit.',{gdp:-3,rep:-1}],
+ ['2023 generative AI boom','A simulated technology investment wave inspired by the rise of generative AI.',{gdp:5}],
+ ['2021 semiconductor shortage','A simulated industrial shortage inspired by the global chip shortage.',{supply:-2,inflation:0.3}]
+];
+function historicalMonth(){
+ if(S.m%4!==0)return;
+ const event=historicalScenarios[(Math.floor(S.m/4)-1)%historicalScenarios.length];
+ change(event[2]);notice('Historical inspiration · '+event[0]+' — '+event[1],[S.home],true);
+}
 function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profile = {}) {
   rngState = profile.seed || Math.floor(Math.random() * 2 ** 31) + 1;
   const world = makeWorld(home),
@@ -144,6 +162,8 @@ function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profil
     voted: [],
     chain: 0,
   };
+  for(const [k,n] of Object.entries(historicalLeaders))if(k!==home&&S.world[k])S.world[k].leader=n;
+  notice('Alternate history scenario · foreign leadership reference: January 1, 2025. Future events are fictional.',[home],true);
   S.regions = makeRegions(home, S.s.approval);
   let r = S.regions.find((r) => r.n === 'California') || S.regions[0];
   r.problem = 'Labor strike';
@@ -401,6 +421,7 @@ function month() {
   politicsMonth();
   societyMonth();
   agentMonth();
+  historicalMonth();
   syncWorld();
   snapshot();
   checkEnd();
