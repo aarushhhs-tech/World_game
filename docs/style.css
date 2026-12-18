@@ -1477,3 +1477,12 @@ body,body button,body input,body select,body textarea,body h1,body h2,body h3,bo
 body .brand{letter-spacing:.055em;font-weight:700}
 body #stats b{letter-spacing:-.045em}
 body #order{letter-spacing:.01em}
+
+/* Illustrated campaign identity */
+#campaignLobby{background:linear-gradient(180deg,#0b142022 0,#0b1420 300px),linear-gradient(90deg,#0b1420e8,#0b142033),url('presidential-palace.svg') top center/100% auto no-repeat,#0b1420!important}
+#campaignLobby h1{text-shadow:0 4px 24px #000}
+#campaignLobby .lobbyActions button{background-color:#17283aee;min-height:48px}
+#campaignLobby .lobbyActions button.gold{background-color:#eac58a;color:#18202a}
+#campaignLobby .lobbySlot{background:#15243588;padding-inline:12px;border-radius:6px}
+#map::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#07131e35,transparent 12%,transparent 88%,#07131e35),linear-gradient(0deg,#07131e30,transparent 15%,transparent 85%,#07131e30)}
+#brief .news:hover{background:#84bcff09}
