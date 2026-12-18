@@ -9,9 +9,17 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23edc074' d='M0 6h11l5 5 5-5h11L16 27z'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="cinema.css" />
-  </head>
+    <link rel="stylesheet" href="style.css?v=3" />
+    <link rel="stylesheet" href="cinema.css?v=3" />
+  <style id="layout-repair-v3">
+html body{width:100%;max-width:none;grid-template-columns:var(--nav) minmax(0,1fr)!important;grid-template-rows:var(--header) minmax(0,1fr)!important}
+body>header{grid-column:1/-1!important;grid-row:1!important;min-width:0}
+body>nav{grid-column:1!important;grid-row:2!important}
+body>main{grid-column:2!important;grid-row:2!important;width:100%!important;max-width:none!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important}
+body>style,body>script{display:none!important}
+#board{min-width:0;width:100%}#command{min-width:0}#order{flex:1 1 120px!important;min-width:80px!important}#send{flex-shrink:0;white-space:nowrap}
+@media(max-width:950px){html body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--header) minmax(0,1fr) 64px!important}body>main{grid-column:1!important}body>nav{grid-row:3!important}}
+</style></head>
   <body>
     <header>
       <div class="brand">
@@ -23,7 +31,7 @@
       </div>
       <button id="nation" data-a="setup"></button>
       <div class="spacer"></div>
-      <button id="commandFocus" type="button" aria-pressed="true">Command focus off</button><button id="sandboxControl" type="button">Sandbox</button>
+      <button id="commandFocus" type="button" aria-pressed="true">Layout v3 · Focus</button><button id="sandboxControl" type="button">Sandbox</button>
       <button data-a="tv" id="watch">Watch TV</button>
       <div id="tools"></div>
       <button id="date" data-a="log"></button
@@ -131,7 +139,7 @@
     <script src="sandbox.js"></script>
     <script src="handbook.js"></script>
     <script>
-    (()=>{const b=document.getElementById('commandFocus');let simple=false;function update(){document.body.classList.toggle('command-first',simple);b.textContent=simple?'Command focus on':'Command focus off';b.setAttribute('aria-pressed',String(simple));try{localStorage.setItem('sovereignCommandFocus',simple?'on':'off')}catch{}}b.onclick=()=>{simple=!simple;update()};update()})();
+    (()=>{const b=document.getElementById('commandFocus');let simple=false;function update(){document.body.classList.toggle('command-first',simple);b.textContent=simple?'Layout v3 · Focus on':'Layout v3 · Focus';b.setAttribute('aria-pressed',String(simple));try{localStorage.setItem('sovereignCommandFocus',simple?'on':'off')}catch{}}b.onclick=()=>{simple=!simple;update()};update()})();
     </script>
   <script>
 (()=>{const b=document.createElement('button');b.type='button';b.textContent='World news';b.onclick=()=>{const d=document.createElement('dialog');d.style.cssText='background:#101d2c;color:white;padding:24px;max-width:520px;border:1px solid #edc074';d.innerHTML='<h2>Real-world news</h2><p>External news sources. These reports do not automatically alter your fictional campaign.</p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://www.reuters.com/world/">Reuters World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://apnews.com/world-news">Associated Press World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://news.un.org/en/">United Nations News</a></p><button>Close</button>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()};document.querySelector('header').append(b)})();
