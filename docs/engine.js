@@ -49,7 +49,26 @@ const historicalScenarios=[
  ['2023 generative AI boom','A simulated technology investment wave inspired by the rise of generative AI.',{gdp:5}],
  ['2021 semiconductor shortage','A simulated industrial shortage inspired by the global chip shortage.',{supply:-2,inflation:0.3}]
 ];
+// Fictional diplomatic styles, not factual psychological assessments.
+const diplomaticStyles=['trade-focused','security-focused','coalition-builder','non-aligned','domestic-first'];
+function evolvingLeadership(){
+ S.threads.leaderProfiles ||= {};
+ for(const k of ids.filter(k=>k!==S.home)){
+ const w=S.world[k];if(!w)continue;
+ const p=S.threads.leaderProfiles[k] ||= {style:diplomaticStyles[ids.indexOf(k)%5],since:0,term:48+ids.indexOf(k)%12};
+ if(S.m>=p.since+p.term){
+ const old=w.leader;w.leader=person(500+ids.indexOf(k)+S.m);
+ p.since=S.m;p.style=diplomaticStyles[(ids.indexOf(k)+S.m)%5];
+ notice('SIMULATION · Leadership transition in '+raw(k)+': '+old+' succeeded by fictional leader '+w.leader,[k],true);
+ }
+ if(S.m%6===0&&S.agents.includes(k)){
+ const delta=p.style==='trade-focused'?2:p.style==='security-focused'?-1:0;
+ if(delta)relations(k,delta);
+ }
+ }
+}
 function historicalMonth(){
+ evolvingLeadership();
  if(S.m%4!==0)return;
  const event=historicalScenarios[(Math.floor(S.m/4)-1)%historicalScenarios.length];
  change(event[2]);notice('Historical inspiration · '+event[0]+' — '+event[1],[S.home],true);
