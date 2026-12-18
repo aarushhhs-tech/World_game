@@ -250,9 +250,7 @@ function reason(c = 0, key = '') {
       ? 'Intel incoming'
       : unlocked()
         ? ''
-        : S.ap <= 0
-          ? 'End the turn to renew orders'
-          : S.s.cash < c
+        : S.s.cash < c
             ? 'Insufficient treasury'
             : key && S.used.includes(key)
               ? 'Already issued this month'
@@ -266,7 +264,7 @@ function spend(c = 0, key = '') {
   }
   checkpoint();
   if (!unlocked()) {
-    S.ap--;
+    S.ap = Math.max(0, S.ap - 1);
     S.player.stress = clamp(S.player.stress + 1);
     adjust('cash', -c);
   }
