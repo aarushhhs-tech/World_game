@@ -414,6 +414,7 @@ $('#legend').onpointerleave = () => {
 };
 document.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (e.target.id === 'customFollowup') { const order=$('#customFollowupText').value; closeModal(); return issue(order); }
   if (e.target.id === 'reply') issue($('#message').value, talk);
   else issue($('#order').value);
 });
