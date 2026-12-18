@@ -74,18 +74,40 @@ function cleanAI(r) {
     worldChanges: Array.isArray(r.worldChanges) ? r.worldChanges.slice(0, 8).map(x => { exact(x, ['name','status','detail']); return {name:str(x.name,100),status:str(x.status,40),detail:str(x.detail,400)}; }) : [],
   };
 }
+// Conservative fuzzy matching for every country and region, not just India.
+function orderDistance(a,b) {
+ const d=Array.from({length:a.length+1},(_,i)=>[i]);
+ for(let j=0;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+ d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));
+ if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+ }return d[a.length][b.length];
+}
+function matchOrderName(text, entries) {
+ const words=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ').trim().split(/ +/);
+ const phrase=' '+words.join(' ')+' ';
+ const names=entries.map(([id,name])=>[id,name.toLowerCase().replace(/[^a-z0-9 ]/g,' ').trim()]).filter(x=>x[1]);
+ const exact=names.filter(x=>phrase.includes(' '+x[1]+' ')).sort((a,b)=>b[1].length-a[1].length);
+ if(exact.length)return exact[0][0];
+ let scores=[];
+ for(const [id,name] of names){
+ if(name.length<5)continue;
+ const count=name.split(' ').length;
+ for(let i=0;i+count<=words.length;i++){
+ const part=words.slice(i,i+count).join(' ');
+ if(Math.abs(part.length-name.length)>2)continue;
+ const d=orderDistance(part,name);
+ if(d<= (name.length>=9?2:1))scores.push([id,d/name.length]);
+ }}
+ scores.sort((a,b)=>a[1]-b[1]);
+ return scores.length&&!scores.some(x=>x[0]!==scores[0][0]&&x[1]===scores[0][1])?scores[0][0]:null;
+}
 function targetFor(text) {
-  let t = ' ' + normalizeOrder(text.toLowerCase()).replace(/[.,!?]/g, ' ') + ' ';
-  return (
-    ids
-      .filter((k) => k !== S.home)
-      .sort((a, b) => raw(b).length - raw(a).length)
-      .find(
-        (k) =>
-          t.includes(' ' + raw(k).toLowerCase() + ' ') ||
-          (t.includes(' ' + k.toLowerCase() + ' ') && k !== 'AND'),
-      ) || (/ britain | uk /.test(t) && S.home !== 'GBR' ? 'GBR' : '')
-  );
+ const t=normalizeOrder(text.toLowerCase());
+ const entries=ids.filter(k=>k!==S.home).flatMap(k=>[[k,raw(k)],...(k==='AND'?[]:[[k,k]])]);
+ if(S.home!=='GBR')entries.push(['GBR','britain'],['GBR','uk']);
+ if(S.home!=='USA')entries.push(['USA','america'],['USA','united states']);
+ return matchOrderName(t,entries)||'';
 }
 // Local policy catalog: 12 sectors x 10 subjects x 5 policy approaches.
 const policySectors = [
@@ -280,6 +302,16 @@ async function requestBrief(text, k, i, context = '') {
 function normalizeOrder(t) {
   t=t.replace(/\b(inida|indiaa|indai)\b/g,'india').replace(/\b(take over|conquer|capture|seize control of|occupy)\b/g,'invade');
   const rules = [
+    [/\b(?:annex|overrun|launch an invasion of|invade and capture)\b/g,'invade'],
+    [/\b(?:dismiss|remove from office|oust)\b/g,'fire'],
+    [/\b(?:construct|erect|set up)\b/g,'build'],
+    [/\b(?:enlist|hire|raise troops)\b/g,'recruit'],
+    [/\b(?:peace treaty|make peace|negotiate peace)\b/g,'ceasefire'],
+    [/\b(?:trade pact|commercial agreement|free trade agreement)\b/g,'trade deal'],
+    [/\b(?:humanitarian assistance|provide aid|donate aid)\b/g,'send aid'],
+    [/\b(?:surveillance of the press|silence the media|ban the press)\b/g,'censor'],
+    [/\b(?:military government|absolute power|one man rule)\b/g,'dictator'],
+    [/\b(?:inspect|display|look at)\b/g,'show'],
     [/\b(?:become|be|make myself) (?:a |the )?(?:autocrat|absolute ruler|strongman|dictator)\b/g,'dictator'],
     [/\b(?:abolish|suspend|end|scrap) (?:all |the )?elections\b/g,'cancel elections'],
     [/\b(?:return to|reinstate|restore|bring back) democracy\b/g,'restore democracy'],
@@ -442,7 +474,7 @@ async function issue(text, context = '') {
     return toast('That order cannot override campaign rules.');
   let t = normalizeOrder(text.toLowerCase()),
     k = ids.includes(context) ? context : targetFor(text),
-    i = S.regions.findIndex((r) => t.includes(r.n.toLowerCase())),
+    i = matchOrderName(t,S.regions.map((r,j)=>[j,r.n])) ?? -1,
     direct = context ? '' : directOrder(t, k, i);
   if (direct && /^(assembly|resources|science|economy|fortune):?/.test(direct) && !/^(open|show|view)\b/i.test(text)) direct = '';
   if (!context && /^(clock:|turn$|save$|settings$|zoom:)/.test(direct)) { $('#order').value=''; return act(direct); }
