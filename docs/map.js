@@ -169,7 +169,9 @@ function drawMap() {
   });
   if (z >= 1.55)
     for (const k of ['USA', 'RUS', 'CAN', 'FRA', 'IDN', 'GBR']) if (!detail.includes(k)) detail.push(k);
-  let key = detail.join() + ':' + region + selected + layer;
+  const owners=S.threads.territoryOwners||{};
+  for(const id of Object.keys(owners)){const k=id.split(':')[0];if(!detail.includes(k))detail.push(k);}
+  let key = detail.join() + ':' + region + selected + layer + JSON.stringify(owners);
   if (key !== lastDetail) {
     $('#states').innerHTML = detail
       .map((k) =>
@@ -181,7 +183,7 @@ function drawMap() {
                 ? '#dab065'
                 : layer === 4
                   ? 'hsl(' + (154 - r.unrest * 1.5) + ' 50% 40%)'
-                  : landColor(k);
+                  : landColor(owners[k+':'+i]||k);
             return '<path data-k="' + k + '" data-i="' + i + '" fill="' + c + '" d="' + a[4] + '"/>';
           })
           .join(''),
