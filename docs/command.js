@@ -122,7 +122,12 @@ const policySectors = [
  ['Science', 'space program|satellites|laboratories|artificial intelligence|computing|biotechnology|fusion|engineering|research|innovation', 1,2],
  ['Social policy', 'pensions|childcare|minimum wage|unemployment benefits|disability benefits|paid leave|veterans|poverty|social security|worker safety', 3,0],
  ['Culture', 'museums|libraries|sports|music|arts|tourism|festivals|heritage|theaters|public broadcasting', 2,1],
- ['Commerce', 'banks|stock market|consumer protection|competition|trade|tariffs|startups|credit|investment|digital payments', 1,2]
+ ['Commerce', 'banks|stock market|consumer protection|competition|trade|tariffs|startups|credit|investment|digital payments', 1,2],
+ ['Justice','courts|legal aid|prisons|rehabilitation|public defenders|anti corruption|consumer fraud|civil rights|forensics|legal education',2,1],
+ ['Digital infrastructure','broadband|fiber networks|data centers|digital identity|public wifi|cybersecurity|software education|digital services|cloud computing|open data',1,2],
+ ['Disaster preparedness','emergency shelters|fire stations|rescue teams|early warning systems|disaster insurance|food reserves|water reserves|earthquake defenses|storm shelters|emergency communications',3,1],
+ ['Public administration','civil service|public records|government transparency|public procurement|municipal services|tax administration|postal services|public audits|regional administration|public consultations',2,1],
+ ['Water and sanitation','water treatment|sewers|desalination|reservoirs|drinking water|sanitation|water pipes|wastewater|water conservation|drainage',3,1]
 ];
 const policyApproaches = [
  ['Expand', /\b(build|expand|fund|invest|increase|raise|subsidize|establish|create|improve|support|provide|introduce)\b/,1],
