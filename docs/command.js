@@ -75,7 +75,7 @@ function cleanAI(r) {
   };
 }
 function targetFor(text) {
-  let t = ' ' + text.toLowerCase().replace(/[.,!?]/g, ' ') + ' ';
+  let t = ' ' + normalizeOrder(text.toLowerCase()).replace(/[.,!?]/g, ' ') + ' ';
   return (
     ids
       .filter((k) => k !== S.home)
@@ -278,6 +278,7 @@ async function requestBrief(text, k, i, context = '') {
 }
 // Synonym-based intent routing; existing action handlers enforce campaign rules.
 function normalizeOrder(t) {
+  t=t.replace(/\b(inida|indiaa|indai)\b/g,'india').replace(/\b(take over|conquer|capture|seize control of|occupy)\b/g,'invade');
   const rules = [
     [/\b(?:become|be|make myself) (?:a |the )?(?:autocrat|absolute ruler|strongman|dictator)\b/g,'dictator'],
     [/\b(?:abolish|suspend|end|scrap) (?:all |the )?elections\b/g,'cancel elections'],
