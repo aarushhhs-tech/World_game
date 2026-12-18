@@ -369,16 +369,16 @@ function unrestMonth() {
 }
 function checkEnd() {
   let s = S.s;
-  if (S.ending) return;
+  if (S.ending) { notice('Presidential crisis: '+S.ending+' · administration continues', [S.home]); S.ending=''; }
   if (s.approval >= 85) award('Popular mandate');
   if (S.trade.length >= 4) award('Trade architect');
   if (S.power >= 90) award('Iron grip');
   if (S.s.gdp > S.history.gdp[12] * 1.1) award('Economic expansion');
-  if (s.loyalty <= 8) S.ending = 'Military coup';
-  else if (s.stability <= 4 || s.order <= 3) S.ending = 'Revolution';
-  else if (s.corrupt >= 97 && s.power < 65) S.ending = 'Impeached';
-  else if (s.approval <= 5 && S.decrees.includes(0)) S.ending = 'Assassinated';
-  else if (s.approval <= 5) S.ending = 'Impeached';
+  if (s.loyalty <= 8) notice('Military coup · presidency continues', [S.home]);
+  else if (s.stability <= 4 || s.order <= 3) notice('Revolution · presidency continues', [S.home]);
+  else if (s.corrupt >= 97 && s.power < 65) notice('Impeachment threat · presidency continues', [S.home]);
+  else if (s.approval <= 5 && S.decrees.includes(0)) notice('Assassination threat · presidency continues', [S.home]);
+  else if (s.approval <= 5) notice('Impeachment threat · presidency continues', [S.home]);
 }
 function month() {
   if (busy || S.ending) return;
@@ -406,16 +406,18 @@ function month() {
   checkEnd();
   if (!S.ending && S.m >= S.term) {
     if (S.decrees.includes(0)) {
-      S.ending = 'Executive rule survives';
+      notice('Executive rule extended', [S.home]);
       award('Unbroken rule');
     } else {
       S.voted = S.regions.map((r) =>
         round(clamp(0.55 * r.app + 0.32 * s.approval + 0.13 * (100 - s.rival) + dice(11) - 5 + S.poll)),
       );
       let win = sum(S.voted.map((v, i) => S.regions[i].share * (v >= 50 ? 1 : 0))) >= 0.5;
-      S.ending = win ? 'Re-elected' : 'Voted out';
+      notice(win ? 'Re-elected for another term' : 'Election defeat · caretaker presidency continues', [S.home]);
       if (win) award('Second mandate');
     }
+    S.term = S.m + 48;
+    S.poll = 0;
   }
   closePanel(false);
   if (S.ending) {
@@ -460,7 +462,7 @@ function loadSave(data) {
     a.regions.length !== atlas[a.home].a.length ||
     !Number.isInteger(a.m) ||
     a.m < 0 ||
-    a.m > 144
+    !Number.isSafeInteger(a.m)
   )
     throw Error();
   const validLoc = (l) =>
@@ -492,5 +494,7 @@ function loadSave(data) {
   // Restore only data, never markup. For code imports validate shape against the live game.
   validateSave(a);
   S = a;
+  S.ending = '';
+  if (S.term <= S.m) S.term = S.m + 48;
   rngState = S.rng;
 }
