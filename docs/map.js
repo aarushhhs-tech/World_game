@@ -324,23 +324,33 @@ function drawMap() {
     if (r.problem && (z >= 2 || r.unrest > 44))
       marker(atlas[h].a[i].slice(2, 4), 'alert', '#ff994e', 'region:' + h + ':' + i, r.problem, 11, true);
   });
-  for (let unit of S.units)
-    if (unit.loc !== 'base' && !pathsDrawn.has(unit.loc)) {
+  // Abstract game deployment indicators; no real-world operational routing.
+  const stationed = new Map();
+  for (const unit of S.units) {
+    if (unit.loc === 'base') continue;
+    const key = unit.loc + ':' + unit.b;
+    const entry = stationed.get(key) || {loc:unit.loc,b:unit.b,q:0};
+    entry.q += unit.q;
+    stationed.set(key,entry);
+  }
+  for (const unit of stationed.values()) {
+    const [k,i] = unit.loc.split('.');
+    if (!atlas[k]) continue;
+    const p = i == null ? geo(k) : atlas[k].a[+i]?.slice(2,4);
+    if (!p) continue;
+    const color = ['#eac58a','#75cfff','#b8aaff','#ff9d85'][unit.b] || '#eac58a';
+    const ico = ['shield','ship','jet','atom'][unit.b] || 'shield';
+    const label = unit.q + ' formations · ' + locName(unit.loc);
+    const offset = [(unit.b-1)*19/scale, 18/scale];
+    const dest = [p[0]+offset[0],p[1]+offset[1]];
+    marker(dest,ico,color,'military:Fleet',label,11,false);
+    if (!pathsDrawn.has(unit.loc)) {
       pathsDrawn.add(unit.loc);
-      let [k, i] = unit.loc.split('.'),
-        p = i == null ? geo(k) : atlas[k].a[i].slice(2, 4),
-        d = arc(cap, p, '#f2bf69');
-      marker(
-        p,
-        ['shield', 'ship', 'jet', 'atom'][unit.b],
-        '#ffce75',
-        'military:Fleet',
-        'Deployed forces',
-        13,
-        false,
-        !reduced() ? d : '',
-      );
+      const d = arc(cap,p,color,'7 6',2);
+      if (d && !reduced()) marker(p,ico,color,'military:Fleet','Simulated deployment animation · '+label,12,false,d);
     }
+    if (z < 4) textAt(String(unit.q),...point([dest[0],dest[1]+17/scale]),10,'',true);
+  }
   if (z < 2.2) {
     marker(cap, 'star', '#ffda83', 'country:' + h, raw(h) + ' • Seat of government', 13, true);
     if (h === 'USA' && S.m < 3) {
