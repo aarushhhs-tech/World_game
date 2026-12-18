@@ -231,53 +231,21 @@ function showRoom(which) {
   );
   atmosphere(which);
 }
-const channels = ['Civic One', 'Crossbench', 'After Hours', 'Atlas World', 'Exchange', 'Frontline'];
+const channels = ['Fox News','CNN','BBC News','Al Jazeera','CNBC','Sky News'];
 function scripts() {
-  let w = S.wars[0],
-    t = S.log[0]?.t || '',
-    p = S.player;
-  let list = [
-    'The administration reports ' +
-      S.s.approval +
-      '% support. ' +
-      (S.decrees.includes(1) ? 'State editors praise the president’s leadership. ' : '') +
-      t,
-    S.opponent +
-      ' demands answers over ' +
-      S.s.corrupt +
-      '% corruption. Critics question the government’s priorities. ' +
-      t,
-    'Inside the first family. ' +
-      p.family +
-      ' is in the spotlight as presidential wealth reaches $' +
-      S.s.wealth +
-      ' million. ' +
-      (p.exposure > 25 ? 'Reporters are pursuing an investigation.' : ''),
-    S.urgent ||
-      S.log.find((x) => x.ks.some((k) => k !== S.home))?.t ||
-      'Diplomats are awaiting the next summit.',
-    'The economy is growing at ' +
-      S.world[S.home].growth +
-      '%. The central rate is ' +
-      S.policy.rate +
-      '%. ' +
-      sectors[1] +
-      ' shares last moved ' +
-      signed(S.shares[1].delta) +
-      '%.',
-    w
-      ? 'Our correspondents report from the ' +
-        w.terrain.toLowerCase() +
-        ' front. ' +
-        w.p.map(raw).join(' and ') +
-        ' remain at war. ' +
-        (w.counter || 'Forces are regrouping.')
-      : 'No active wars.',
+  const t=S.log[0]?.t||'No new campaign developments.', a=S.s, w=S.wars[0];
+  const lenses=[
+    'Security and conservative commentary lens: How does this decision affect national sovereignty, border security, government spending and individual freedom? Approval stands at '+a.approval+'%.',
+    'Domestic accountability lens: What are the consequences for citizens, institutional checks and the administration’s accountability? Public trust is '+a.trust+'%.',
+    'International public-service lens: What is the wider context, and how might other countries and affected communities respond? International standing is '+a.rep+'.',
+    'Global affairs lens: What are the diplomatic and humanitarian implications, particularly for affected communities and neighboring countries?',
+    'Business lens: Growth is '+S.world[S.home].growth+'%, inflation is '+a.inflation+'%, and the central rate is '+S.policy.rate+'%.',
+    'Conflict and international affairs lens: '+(w?'The campaign records an active conflict involving '+w.p.map(raw).join(' and ')+'.':'No active wars are recorded.')
   ];
-  return list.map((line, i) => (S.broadcast[i] || '') + ' ' + line);
+  return lenses.map(line=>'Fictional game commentary, not an actual broadcast. '+t+' '+line);
 }
 function tv(i = 0) {
-  if (i === 5 && !S.wars.length) i = 0;
+  i = Math.max(0, Math.min(channels.length-1, Number(i)||0));
   channel = i;
   sceneStep = 0;
   let script = scripts()[i],
@@ -290,15 +258,15 @@ function tv(i = 0) {
           'tv:' + j,
           t,
           i === j ? 'active' : '',
-          j === 5 && !S.wars.length ? 'Only available during conflicts' : '',
+          '',
         ),
       ),
     ) +
-      '<div id="screen"></div><div class="subtitles" aria-live="polite">' +
+      '<p style="color:#eac58a">FICTIONAL SIMULATION • Unaffiliated with the named broadcasters. Editorial lenses are game abstractions, not verified outlet positions.</p><div id="screen"></div><div class="subtitles" aria-live="polite">' +
       esc(script) +
       '</div>' +
       group(
-        btn('segment', 'Next segment'),
+        btn('dismiss', 'Close TV'), btn('segment', 'Next segment'),
         btn('narrate', sound && settingsState.speech ? 'Mute anchor' : 'Listen to anchor'),
         btn('meet:press', 'Press conference'),
         btn('meet:address', 'Address the nation'),
@@ -319,9 +287,7 @@ function tv(i = 0) {
                 repeat(6, (n) => rect(n * 110, 0, 4, 300, '#62adff44')),
             )) +
         '</div>' +
-        '<div class="tvlogo">' +
-        channels[i] +
-        ' &nbsp; • &nbsp; LIVE</div><div class="hosts">' +
+        '<div class="tvlogo" style="background:'+['#173b70','#bd1826','#a71923','#916b24','#235c87','#273b59'][i]+';color:white;padding:8px 12px">' + esc(channels[i]) + ' • SIMULATION</div><div class="hosts">' +
         portrait('anchor' + i, 10, true) +
         (mode === 1 ? portrait('panelist' + i, -22) : '') +
         '</div>' +
