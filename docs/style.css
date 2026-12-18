@@ -1470,3 +1470,10 @@ dialog[open]::backdrop{animation:sovereignBackdrop .25s ease both}
 @media(max-width:950px){nav button.active::after,nav .active::after{left:20%;right:20%;top:auto;bottom:2px;width:auto;height:3px}}
 @media(prefers-reduced-motion:reduce){button,nav button svg,#command{transition:none!important}button:not(:disabled):hover,button:not(:disabled):active,nav button:hover svg{transform:none!important}#sheet,dialog,#commandGuide,dialog::backdrop{animation:none!important}}
 html.calm button,html.calm nav button svg{transition:none!important;transform:none!important}
+
+/* Presidential typewriter typography */
+:root{--mono:"Courier New",Courier,monospace}
+body,body button,body input,body select,body textarea,body h1,body h2,body h3,body .brand,body .cinTitle{font-family:var(--mono)!important}
+body .brand{letter-spacing:.055em;font-weight:700}
+body #stats b{letter-spacing:-.045em}
+body #order{letter-spacing:.01em}
