@@ -87,7 +87,45 @@ function targetFor(text) {
       ) || (/ britain | uk /.test(t) && S.home !== 'GBR' ? 'GBR' : '')
   );
 }
+// Local policy catalog: 12 sectors x 10 subjects x 5 policy approaches.
+const policySectors = [
+ ['Education', 'schools|universities|teachers|scholarships|tuition|literacy|vocational training|classrooms|student loans|school meals', 3,1],
+ ['Health', 'hospitals|clinics|healthcare|medicine|vaccines|mental health|ambulances|nurses|medical research|insurance', 3,1],
+ ['Transport', 'roads|bridges|railways|airports|ports|buses|subways|highways|bike lanes|public transit', 2,2],
+ ['Energy', 'solar|wind power|power plants|electric grid|oil|natural gas|batteries|hydropower|geothermal|energy storage', 1,2],
+ ['Housing', 'housing|rent|apartments|homelessness|mortgages|public housing|zoning|construction|shelters|urban renewal', 3,1],
+ ['Industry', 'factories|manufacturing|semiconductors|steel|automobiles|robotics|small businesses|shipbuilding|textiles|exports', 1,2],
+ ['Agriculture', 'farms|crops|irrigation|livestock|food prices|fertilizer|fisheries|grain|food banks|agricultural research', 2,1],
+ ['Environment', 'forests|recycling|pollution|clean water|wildlife|parks|emissions|waste|flood defenses|conservation', 2,1],
+ ['Science', 'space program|satellites|laboratories|artificial intelligence|computing|biotechnology|fusion|engineering|research|innovation', 1,2],
+ ['Social policy', 'pensions|childcare|minimum wage|unemployment benefits|disability benefits|paid leave|veterans|poverty|social security|worker safety', 3,0],
+ ['Culture', 'museums|libraries|sports|music|arts|tourism|festivals|heritage|theaters|public broadcasting', 2,1],
+ ['Commerce', 'banks|stock market|consumer protection|competition|trade|tariffs|startups|credit|investment|digital payments', 1,2]
+];
+const policyApproaches = [
+ ['Expand', /\b(build|expand|fund|invest|increase|raise|subsidize|establish|create|improve|support|provide|introduce)\b/,1],
+ ['Restrict', /\b(ban|restrict|prohibit|limit|cap|regulate|control)\b/,-1],
+ ['Reduce', /\b(cut|lower|reduce|abolish|remove|defund|eliminate)\b/,-1],
+ ['Reform', /\b(reform|modernize|change|overhaul|restructure|privatize|nationalize)\b/,1],
+ ['Review', /\b(review|study|investigate|audit|assess|inspect)\b/,0]
+];
+function localPolicy(text,k,i) {
+ const t=normalizeOrder(text.toLowerCase());
+ if (/\b(not|never|don't|do not|cancel|withdraw)\b/.test(t)) return null;
+ const approach=policyApproaches.find(a=>a[1].test(t));
+ if(!approach)return null;
+ const matches=policySectors.flatMap(([sector,subjects,approval,economy])=>subjects.split('|').filter(subject=>(' '+t+' ').includes(' '+subject+' ' ) || new RegExp('\\\\b'+subject+'\\\\b').test(t)).map(subject=>({sector,subject,approval,economy}))).sort((a,b)=>b.subject.length-a.subject.length);
+ if(!matches.length)return null;
+ const p=matches[0], [verb,,direction]=approach;
+ const support=S.s.approval>=55?1:S.s.approval<30?-1:0;
+ const pressure=i>=0&&S.regions[i].unrest>60?-1:0;
+ const approval=direction===0?0:clamp(direction*p.approval+support+pressure+pick([-1,0,1]),-5,5);
+ const economy=direction===0?0:clamp(direction*p.economy+pick([-1,0,1]),-2,2);
+ const name=verb+' '+p.subject, status=direction===0?'Under review':'Policy initiated';
+ return {narration:name+' in '+(i>=0?S.regions[i].n:S.name)+'. '+(approval>0?'Public response is favorable.':approval<0?'The policy faces public resistance.':'Public reaction is mixed.')+' Aggregate approval and GDP effects are simulated; sector-specific assets are not created.',newsHeadline:p.sector+' · '+name,dialogue:[{speaker:'Policy office',line:'We have registered your instruction and assessed the initial national impact.'}],effects:{approval,economy,regions:{},relations:{}},spawnEvents:[],followUpOptions:['Review '+p.subject,'Reform '+p.subject,'Reduce funding for '+p.subject],feasible:true,worldChanges:[{name,status,detail:text}]};
+}
 function offline(text, k, i, context) {
+  if (!context && (!directOrder(normalizeOrder(text.toLowerCase()),k,i) || /^(assembly|resources|science|economy|fortune):?/.test(directOrder(normalizeOrder(text.toLowerCase()),k,i)))) { const p=localPolicy(text,k,i); if(p)return p; }
   let t = normalizeOrder(text.toLowerCase()),
     a = k ? S.world[k] : null,
     min = context.startsWith('cab') ? S.ministers[+context.slice(3)] : null;
