@@ -27,6 +27,7 @@ function cleanAI(r) {
     'followUpOptions',
     'feasible',
     'clarify',
+    'worldChanges',
   ]);
   requireShape(
     Array.isArray(r.dialogue) &&
@@ -70,6 +71,7 @@ function cleanAI(r) {
     spawnEvents: r.spawnEvents.slice(0, 1).map((t) => str(t, 100)),
     followUpOptions: r.followUpOptions.map((t) => str(t, 120)),
     feasible: r.feasible,
+    worldChanges: Array.isArray(r.worldChanges) ? r.worldChanges.slice(0, 8).map(x => { exact(x, ['name','status','detail']); return {name:str(x.name,100),status:str(x.status,40),detail:str(x.detail,400)}; }) : [],
   };
 }
 function targetFor(text) {
@@ -172,6 +174,8 @@ async function requestBrief(text, k, i, context = '') {
   }
   let state = {
     memory: S.memory.slice(0, 8),
+    customWorld: (S.threads.sandbox || []).slice(-20),
+    recentOrders: S.aiLog.slice(0, 6).map(a => [a.input, a.result?.narration]),
     promises: S.favors,
     actor: context === 'world' ? agentPacket() : context ? npcName(context) : S.player.n,
     prior: S.storyEnd.slice(0, 320),
@@ -396,6 +400,11 @@ async function issue(text, context = '') {
   }
   if (!spend(cost)) return;
   applyEffects(r.effects);
+  if (r.worldChanges?.length) {
+    const ledger = S.threads.sandbox || [];
+    for (const x of r.worldChanges) ledger.push([x.name, x.status + ': ' + x.detail]);
+    S.threads.sandbox = ledger.slice(-100);
+  }
   if (context === 'speech') {
     S.poll = clamp(S.poll + 1, -5, 5);
     S.speech = true;
@@ -442,7 +451,7 @@ function responseDialog(r, title, official = false, cost = 0) {
   popup(
     title,
     '<small>' +
-      (r.failed ? 'Proxy unavailable · local fallback' : endpoint ? 'Claude briefing' : 'Local briefing') +
+      (r.failed ? 'Proxy unavailable · local fallback' : endpoint ? 'AI briefing' : 'Local briefing') +
       '</small><h2>' +
       esc(r.newsHeadline) +
       '</h2><p>' +
@@ -463,6 +472,6 @@ function responseDialog(r, title, official = false, cost = 0) {
             '%</p>'
           : '') +
       label('Follow-up orders') +
-      followups(),
+      followups() + (r.worldChanges?.length ? '<h3>Custom world developments</h3>' + r.worldChanges.map(x => '<p><b>' + esc(x.name) + '</b> · ' + esc(x.status) + '<br>' + esc(x.detail) + '</p>').join('') : ''),
   );
 }
