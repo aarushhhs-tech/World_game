@@ -104,7 +104,8 @@ function offline(text, k, i, context) {
   let n = 'The cabinet opens a limited policy review. No new powers or assets have been granted.',
     e = { approval: pick([-2, -1, 1, 2]), economy: 0, regions: {}, relations: {} },
     headline = 'Executive office announces a policy review',
-    opts = [...suggestions];
+    opts = ['Review the consequences of this order', 'Revise the terms of this order', 'Ask the cabinet for an implementation plan'],
+    developments = [];
   if (k) e.relations[k] = rel(k) < -20 ? -1 : 2;
   if (i >= 0) e.regions[i] = -2;
   if (context === 'press') {
@@ -131,6 +132,12 @@ function offline(text, k, i, context) {
       n = 'The networks carry your address.';
       e.approval = text.length > 25 ? 3 : -1;
     }
+  } else if (/\b(sell|transfer|cede|purchase|buy)\b/.test(t) && k && i >= 0) {
+    const region = S.regions[i].n, partner = raw(k);
+    n = 'A territorial proposal concerning '+region+' and '+partner+' has been registered. Ownership remains unchanged until an agreement is implemented.';
+    headline = 'Territorial negotiations proposed';
+    developments.push({name:region+' territorial proposal',status:'Pending',detail:text});
+    opts = ['Ask '+partner+' for terms', 'Consult the governor of '+region, 'Withdraw the territorial proposal'];
   } else if (/ice cream|gelato/.test(t)) {
     n =
       'Exporters accept a small order. Buying the entire supply would empty supermarket freezers. The first refrigerated convoy melts in customs.';
@@ -140,7 +147,7 @@ function offline(text, k, i, context) {
     headline = 'A sweet deal lands in cold storage';
     opts = [
       'Build refrigerated warehouses',
-      'Negotiate a trade deal with India',
+      'Negotiate a deal with '+(k ? raw(k) : 'exporters'),
       'Host an ice cream festival',
     ];
   } else if (/holiday/.test(t)) {
@@ -156,7 +163,14 @@ function offline(text, k, i, context) {
     headline = 'Moonshot gets a hearing';
     e.economy = -1;
   }
+  if (!context && !developments.length && n.startsWith('The cabinet opens')) {
+    n = 'The executive office records your directive: '+text+'. '+(k ? raw(k)+' will be consulted. ' : '')+'Implementation is pending; no unsupported world changes are assumed.';
+    headline = 'Custom presidential directive registered';
+    developments.push({name:text.slice(0,100),status:'Pending',detail:'Awaiting implementation through the simulation systems.'});
+    opts = [k ? 'Negotiate terms with '+raw(k) : 'Ask the cabinet to assess this directive', 'Review costs and consequences', 'Revise or withdraw this directive'];
+  }
   return {
+    worldChanges: developments,
     narration: n,
     newsHeadline: headline,
     dialogue: [{ speaker, line }],
@@ -350,7 +364,7 @@ async function issue(text, context = '') {
     k = ids.includes(context) ? context : targetFor(text),
     i = S.regions.findIndex((r) => t.includes(r.n.toLowerCase())),
     direct = context ? '' : directOrder(t, k, i);
-  if (endpoint && direct && /^(assembly|resources|science|economy|fortune):?/.test(direct) && !/^(open|show|view)\b/i.test(text)) direct = '';
+  if (direct && /^(assembly|resources|science|economy|fortune):?/.test(direct) && !/^(open|show|view)\b/i.test(text)) direct = '';
   let match = t.match(/\$?\s*([\d,.]+)\s*(trillion|billion|million|[btm])\b/),
     cost = context
       ? 0
