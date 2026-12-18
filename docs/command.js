@@ -88,7 +88,7 @@ function targetFor(text) {
   );
 }
 function offline(text, k, i, context) {
-  let t = text.toLowerCase(),
+  let t = normalizeOrder(text.toLowerCase()),
     a = k ? S.world[k] : null,
     min = context.startsWith('cab') ? S.ministers[+context.slice(3)] : null;
   let speaker = min ? min.n : a ? a.leader : context === 'press' ? 'Press pool' : S.ministers[4].n,
@@ -238,7 +238,35 @@ async function requestBrief(text, k, i, context = '') {
     return r;
   }
 }
+// Synonym-based intent routing; existing action handlers enforce campaign rules.
+function normalizeOrder(t) {
+  const rules = [
+    [/\b(?:become|be|make myself) (?:a |the )?(?:autocrat|absolute ruler|strongman|dictator)\b/g,'dictator'],
+    [/\b(?:abolish|suspend|end|scrap) (?:all |the )?elections\b/g,'cancel elections'],
+    [/\b(?:return to|reinstate|restore|bring back) democracy\b/g,'restore democracy'],
+    [/\b(?:reduce|decrease|slash|drop)\b/g,'lower'],
+    [/\b(?:hike|boost|increase)\b/g,'raise'],
+    [/\b(?:taxation|income tax|taxes)\b/g,'tax'],
+    [/\b(?:form|establish|create|forge) (?:an? )?(?:military pact|defense pact|coalition|alliance)\b/g,'alliance'],
+    [/\b(?:embargo|impose restrictions on|economic penalties against)\b/g,'sanction'],
+    [/\b(?:start a war with|go to war with|attack the country of)\b/g,'declare war'],
+    [/\b(?:end hostilities|stop fighting|truce|armistice)\b/g,'ceasefire'],
+    [/\b(?:purchase|acquire|procure)\b/g,'buy'],
+    [/\b(?:dispatch|station|mobilise)\b/g,'deploy'],
+    [/\b(?:sack|terminate|replace)\b/g,'fire'],
+    [/\b(?:telephone|contact|speak with|speak to)\b/g,'call'],
+    [/\b(?:take over private companies|state ownership)\b/g,'nationalize'],
+    [/\b(?:space exploration|space agency)\b/g,'space program'],
+    [/\b(?:state of emergency|emergency rule)\b/g,'emergency powers'],
+    [/\b(?:new constitution|replace the constitution)\b/g,'rewrite constitution'],
+    [/\b(?:cede|transfer ownership of)\b/g,'sell']
+  ];
+  for (const [pattern,replacement] of rules) t=t.replace(pattern,replacement);
+  return t;
+}
 function directOrder(t, k, i) {
+  t = normalizeOrder(t);
+  if (/restore democracy/.test(t)) return 'restore';
   if (/new game|start over/.test(t)) return 'setup';
   if (/press conference/.test(t)) return 'meet:press';
   if (/address (the )?nation/.test(t)) return 'meet:address';
@@ -360,7 +388,7 @@ async function issue(text, context = '') {
     )
   )
     return toast('That order cannot override campaign rules.');
-  let t = text.toLowerCase(),
+  let t = normalizeOrder(text.toLowerCase()),
     k = ids.includes(context) ? context : targetFor(text),
     i = S.regions.findIndex((r) => t.includes(r.n.toLowerCase())),
     direct = context ? '' : directOrder(t, k, i);
