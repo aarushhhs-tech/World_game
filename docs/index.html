@@ -23,7 +23,7 @@
       </div>
       <button id="nation" data-a="setup"></button>
       <div class="spacer"></div>
-      <button id="commandFocus" type="button" aria-pressed="true">Show departments</button><button id="sandboxControl" type="button">Sandbox</button>
+      <button id="commandFocus" type="button" aria-pressed="true">Command focus off</button><button id="sandboxControl" type="button">Sandbox</button>
       <button data-a="tv" id="watch">Watch TV</button>
       <div id="tools"></div>
       <button id="date" data-a="log"></button
@@ -32,7 +32,7 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5l10 7L2 19zm10 0 10 7-10 7z" /></svg>
       </button>
     </header>
-    <nav aria-label="Command departments"></nav><style>body.command-first{grid-template-columns:minmax(0,1fr)}body.command-first nav{display:none}body.command-first main{grid-column:1/-1;grid-row:2;min-width:0;width:100%}body.command-first #order{min-width:0;flex:1 1 180px}body.command-first #send{white-space:nowrap;flex-shrink:0}body.command-first #command{position:relative;outline:1px solid #edc074;outline-offset:2px}#commandFocus{white-space:nowrap}</style>
+    <nav aria-label="Command departments"></nav><style>body.command-first #command{outline:1px solid #edc074;outline-offset:2px}#commandFocus{white-space:nowrap}#order{min-width:100px;flex:1 1 180px}#send{white-space:nowrap;flex-shrink:0}</style>
     <main>
       <div id="stats"></div>
       <div id="board">
@@ -131,7 +131,7 @@
     <script src="sandbox.js"></script>
     <script src="handbook.js"></script>
     <script>
-    (()=>{const b=document.getElementById('commandFocus');let simple=true;try{simple=localStorage.getItem('sovereignCommandFocus')!=='off'}catch{}function update(){document.body.classList.toggle('command-first',simple);b.textContent=simple?'Show departments':'Hide departments';b.setAttribute('aria-pressed',String(simple));try{localStorage.setItem('sovereignCommandFocus',simple?'on':'off')}catch{}}b.onclick=()=>{simple=!simple;update()};update()})();
+    (()=>{const b=document.getElementById('commandFocus');let simple=false;function update(){document.body.classList.toggle('command-first',simple);b.textContent=simple?'Command focus on':'Command focus off';b.setAttribute('aria-pressed',String(simple));try{localStorage.setItem('sovereignCommandFocus',simple?'on':'off')}catch{}}b.onclick=()=>{simple=!simple;update()};update()})();
     </script>
   <script>
 (()=>{const b=document.createElement('button');b.type='button';b.textContent='World news';b.onclick=()=>{const d=document.createElement('dialog');d.style.cssText='background:#101d2c;color:white;padding:24px;max-width:520px;border:1px solid #edc074';d.innerHTML='<h2>Real-world news</h2><p>External news sources. These reports do not automatically alter your fictional campaign.</p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://www.reuters.com/world/">Reuters World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://apnews.com/world-news">Associated Press World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://news.un.org/en/">United Nations News</a></p><button>Close</button>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()};document.querySelector('header').append(b)})();
