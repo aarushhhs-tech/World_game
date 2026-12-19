@@ -21,7 +21,7 @@ function hub() {
       btn('legacyDashboard','Legacy & ambitions'),
       btn('newspaper','Newspaper'),
       btn('address','Address the nation'),
-      btn('executiveLedger','Executive ledger'),
+      btn('treaties','Treaty desk'),btn('oversight','Oversight'),btn('executiveLedger','Executive ledger'),
       btn('sandboxPanel','Campaign rules'),
       btn('fortune', 'My Fortune'),
       btn('tv', 'Watch TV'),

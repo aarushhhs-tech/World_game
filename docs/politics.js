@@ -97,7 +97,7 @@ function cabinet() {
           '<p>“' +
           advice(i) +
           '”</p>' +
-          group(btn('cab:' + i, 'Meet'), btn('fire:' + i, 'Dismiss', 'danger', reason(0, 'fire' + i))) +
+          group(btn('shortlist:'+i,'Nominate replacement'),btn('cab:' + i, 'Meet'), btn('fire:' + i, 'Dismiss', 'danger', reason(0, 'fire' + i))) +
           '</article>',
       )
       .join('')

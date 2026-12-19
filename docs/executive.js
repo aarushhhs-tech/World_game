@@ -41,14 +41,13 @@ function exactCountry(text, includeHome=false) {
   found.sort((a,b)=>b.len-a.len);
   return found[0]?.k || '';
 }
+// Cache only geographic names. Ownership must always come from this save.
+let provinceNames;
 function exactRegions(text) {
-  const t=' '+String(text).toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ')+' ';
-  const found=[];
-  for(const k of ids) for(let i=0;i<atlas[k].a.length;i++){
-    const n=atlas[k].a[i][0], key=' '+n.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ')+' ';
-    if(key.trim().length>2&&t.includes(key)) found.push({origin:k,index:i,n,len:key.length,owner:regionOwner(k,i)});
-  }
-  return found.sort((a,b)=>b.len-a.len);
+  const norm=t=>' '+String(t).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ').trim()+' ';
+  provinceNames??=ids.flatMap(k=>atlas[k].a.map(([n],index)=>({origin:k,index,n,key:norm(n)}))).filter(r=>r.key.length>4).sort((a,b)=>b.key.length-a.key.length);
+  const t=norm(text);
+  return provinceNames.filter(r=>t.includes(r.key)).map(r=>({...r,len:r.key.length,owner:regionOwner(r.origin,r.index)}));
 }
 function orderAmount(text) {
   const m=String(text).match(/(?:\$\s*)?([\d,]+(?:\.\d+)?)\s*(trillion|billion|million|[tbm])\b/i);
@@ -72,6 +71,7 @@ function localExecutiveClause(text) {
   const returning=/^(?:please )?return\b/.test(t);
   if(selling||buying||returning) {
     const split=t.split(/\s+(?:to|from|back to)\s+/), regions=exactRegions(split[0]);
+    if(!regions.length&&/^sell\b/.test(t)&&split.length>1)return {error:'Which province do you want to sell? Give its name, the receiving country and a price.'};
     if(regions.length && (selling||returning||split.length>1)) {
       const buyer=selling?exactCountry(split[1]||'',true):S.home;
       const seller=buying?exactCountry(split[1]||'',true):S.home;
@@ -81,7 +81,7 @@ function localExecutiveClause(text) {
       if(pool.filter(x=>x.len===r.len).length>1) return {error:'More than one province matches. Specify its original country.'};
       const dest=returning?r.origin:buyer;
       if(!dest||dest===r.owner) return {error:'Specify a different receiving country.'};
-      if(selling&&/\bsell\b/.test(t)&&amount===null)return {error:'Specify the sale price in billions or trillions, or use cede for a no-cost transfer.'};
+      if(selling&&/\bsell\b/.test(t)&&!(amount>0))return {error:'Specify the sale price in billions or trillions, or use cede for a no-cost transfer.'};
       const c=amount??(buying?round(S.world[r.owner].gdp*province(r.origin,r.index).share):0);
       return {kind:'territory',origin:r.origin,index:r.index,to:dest,amount:c};
     }
@@ -153,7 +153,7 @@ function operationCost(o) {
     case 'fund':return o.action==='deposit'?o.amount:0;
     case 'market':return o.sector===-1?3:marketCost(o.sector,{regulate:3,nationalize:4,bailout:2,intervene:5}[o.action]);
     case 'initiative': case 'aid':return o.amount;
-    case 'territory':return o.to===S.home&&campaignMode()!=='realistic'?o.amount:0;
+    case 'territory':return o.to===S.home&&campaignMode()==='god'?o.amount:0;
     case 'trade':return 3;
     case 'deployment':return o.count*2;
     default:return 0;
@@ -167,7 +167,7 @@ function operationText(o) {
     case 'ambition':return 'Set ambition: '+campaignGoals.find(x=>x[0]===o.goal)[1];
     case 'market':return o.action+' '+(o.sector===-1?'entire exchange':firms[o.sector]);
     case 'initiative':return 'Launch '+o.name+' · '+money(o.amount)+' · '+o.months+' months';
-    case 'territory':return atlas[o.origin].a[o.index][0]+' → '+raw(o.to)+' · '+money(o.amount)+(campaignMode()==='realistic'?' · propose negotiated treaty':' · immediate sandbox transfer');
+    case 'territory':return atlas[o.origin].a[o.index][0]+' → '+raw(o.to)+' · '+money(o.amount)+(campaignMode()!=='god'?' · negotiate, hold hearings and seek court clearance':' · immediate god-mode transfer');
     case 'aid':return 'Send '+money(o.amount)+' of humanitarian aid to '+raw(o.country);
     case 'trade':return 'Offer trade agreement to '+raw(o.country);
     case 'deployment':return 'Reassign '+o.count+' '+branches[o.branch]+' formation(s) to '+(o.country==='base'?'home base':raw(o.country))+' · arrives next month';
@@ -194,6 +194,7 @@ function validateExecutive(ops) {
     }else if(o.kind==='territory'){
       const key=o.origin+':'+o.index,from=regionOwner(o.origin,o.index);
       if(from===o.to||!(from===S.home||o.to===S.home))throw Error('Transfer must involve your government and a different current owner.');
+      if(e.offers.filter(x=>x.status==='Pending').length+provinces.size>=100)throw Error('Close an existing negotiation first.');
       if(provinces.has(key)||e.offers.some(x=>x.key===key&&x.status==='Pending'))throw Error('This province already has a transfer in progress.');
       if(o.to===S.home&&mode==='realistic'&&o.amount>S.s.cash)throw Error('The purchase price exceeds your treasury.');
       if(from===S.home&&S.regions[o.index]?.occupied&&o.origin===S.home&&mode==='realistic')throw Error('Occupied territory cannot be sold during conflict.');
@@ -204,13 +205,14 @@ function validateExecutive(ops) {
       markets.add(o.sector);
     }else if(o.kind==='policy'){
       if(pol.has(o.key))throw Error('A policy cannot have two final values in one order.');pol.add(o.key);
-    }else if(o.kind==='initiative'||o.kind==='review'){if(e.initiatives.length>=80)throw Error('Initiative archive full.');}
+    }else if(o.kind==='initiative'||o.kind==='review'){if(e.initiatives.filter(x=>x.status!=='Completed').length+ops.filter(x=>['initiative','review'].includes(x.kind)).length>80)throw Error('Complete pending programs before adding more.');}
     else if(o.kind==='trade'||o.kind==='aid'){
       if(o.country===S.home||war(o.country))throw Error('Choose a foreign partner not currently at war with you.');
       if(o.kind==='trade'&&(S.trade.includes(o.country)||S.sanctions.includes(o.country)||trades.has(o.country)))throw Error('Trade already active or blocked by sanctions.');
       if(o.kind==='trade')trades.add(o.country);
     }else if(o.kind==='deployment'){
       const available=S.units.filter(u=>u.b===o.branch&&!u.transit&&u.loc!==o.country);
+      if(mode==='realistic'&&sum(ops.filter(x=>x.kind==='deployment').map(x=>2*x.count))>S.s.supply)throw Error('Insufficient supply for all requested deployments.');
       if(deploys.has(o.branch)||sum(available.map(u=>u.q))<o.count)throw Error('Not enough available formations in '+branches[o.branch]+'.');
       deploys.add(o.branch);
     }
@@ -219,12 +221,12 @@ function validateExecutive(ops) {
 }
 function previewExecutive(plan,text) {
   $('#order').value='';
-  if(plan.error){toast(plan.error);return true;}
+  if(plan.error){orderQuestion(text,plan.error);return true;}
   try{
     const operations=cleanExecutiveOps(plan.operations), cost=validateExecutive(operations);
     executiveDraft={operations,text:cleanLabel(text,600),source:plan.source||'Validated model proposal',m:S.m,home:S.home};
-    popup('Executive order · review','<p class="executive-source">'+esc(executiveDraft.source)+' · '+esc(campaignMode())+' mode</p><h2>'+esc(executiveDraft.text)+'</h2>'+(plan.note?'<p>'+esc(cleanLabel(plan.note,620))+'</p>':'')+'<div class="executive-ops">'+operations.map(o=>'<article><b>'+esc(operationText(o))+'</b></article>').join('')+'</div><p>Immediate expenditure: '+money(cost)+'. '+(operations.some(o=>o.kind==='territory')&&campaignMode()==='realistic'?'Treaties require foreign acceptance and domestic approval. Ownership and payment change only after ratification. ':'')+'All changes are recorded in the campaign ledger.</p>'+group(btn('executiveConfirm','Authorize order','gold'),btn('dismiss','Cancel')));
-  }catch(e){toast(e.message);}
+    popup('Executive order · review','<p class="executive-source">'+esc(executiveDraft.source)+' · '+esc(campaignMode())+' mode</p><h2>'+esc(executiveDraft.text)+'</h2>'+(plan.note?'<p>'+esc(cleanLabel(plan.note,620))+'</p>':'')+'<div class="executive-ops">'+operations.map(o=>'<article><b>'+esc(operationText(o))+'</b></article>').join('')+'</div><p>Immediate expenditure: '+money(cost)+'. '+(operations.some(o=>o.kind==='territory')&&campaignMode()!=='god'?'Treaties require foreign acceptance and domestic approval. Ownership and payment change only after ratification. ':'')+'All changes are recorded in the campaign ledger.</p>'+group(btn('executiveConfirm','Authorize order','gold'),btn('dismiss','Cancel')));
+  }catch(e){orderQuestion(text,e.message);}
   return true;
 }
 function cashFlow(delta) {
@@ -264,11 +266,7 @@ function executeExecutiveOperation(o) {
   const e=executiveState(),mode=campaignMode();
   if(['company','fund','ambition'].includes(o.kind)){executeGovernanceOperation(o);
   }else if(o.kind==='territory'){
-    if(mode==='realistic'){
-      const key=o.origin+':'+o.index;
-      e.offers.push({id:++e.serial,key,m:S.m,due:S.m+1,status:'Pending',operation:o,from:regionOwner(o.origin,o.index)});
-      executiveLog('Territorial treaty proposed','Negotiators and legislature will assess '+operationText(o)+'. No territory or funds have moved.','territory',[o.to]);
-    }else applyTerritory(o);
+    if(mode!=='god')openTreaty(o);else applyTerritory(o);
   }else if(o.kind==='policy'){
     const old=S.policy[o.key],delta=o.value-old;
     S.policy[o.key]=o.value;
@@ -288,6 +286,7 @@ function executeExecutiveOperation(o) {
     const active=o.kind==='initiative',amount=active?o.amount:0;
     if(active)cashFlow(-amount);
     const item={id:++e.serial,name:o.name,category:o.category,budget:amount,months:active?o.months:0,remaining:active?o.months:0,status:active?'In progress':'Under review',m:S.m};
+    if(e.initiatives.length>=80)e.initiatives.splice(e.initiatives.findIndex(x=>x.status==='Completed'),1);
     e.initiatives.push(item);
     executiveLog(active?'Program authorized: '+item.name:'Review opened: '+item.name,active?'Funded '+money(amount)+'; progress and economic/public effects accrue over '+item.months+' months.':'Unfunded proposal. No policy or resources were changed.','initiative',[],{cash:-amount});
   }else if(o.kind==='aid'){
@@ -323,16 +322,18 @@ function commitExecutive() {
     S.suggest=ops.some(x=>x.kind==='territory')?['Review executive ledger','Show treasury','Show world map']:['Review executive ledger','Show economy','Show world map'];
     save();closeModal();render();
     const latest=executiveState().ledger.slice(0,ops.length);
-    popup('Executive order · outcome','<h2>'+esc(draft.text)+'</h2>'+latest.map(x=>'<article><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+'</p></article>').join('')+group(btn('executiveLedger','Open executive ledger'),btn('dismiss','Return to map'))+'<form id="customFollowup"><label>Your next order<input id="customFollowupText" maxlength="600" placeholder="Type any follow-up"></label><button class="gold" type="submit">Execute follow-up</button></form>');
+    const review=ops.some(x=>x.kind==='review')?executiveState().initiatives.filter(x=>x.status==='Under review').at(-1):null;
+    popup('Executive order · outcome','<h2>'+esc(draft.text)+'</h2>'+latest.map(x=>'<article><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+'</p></article>').join('')+group(...(review?[btn('fundProject:'+review.id,'Define funded policy','gold')]:[]),...(ops.some(x=>x.kind==='territory')?[btn('treaties','Open treaty desk','gold')]:[]),btn('executiveLedger','Open executive ledger'),btn('dismiss','Return to map'))+'<form id="customFollowup"><label>Your next order<input id="customFollowupText" maxlength="600" placeholder="Type any follow-up"></label><button class="gold" type="submit">Execute follow-up</button></form>');
   }catch(err){toast(err.message||'Order could not be completed.');}
 }
 function executiveLedger() {
   const e=executiveState();
-  popup('Executive ledger','<p>Persistent orders, ratifications, initiatives and international developments. Values are fictional simulation estimates.</p>'+cards({'Orders':e.ledger.length,'Treaties pending':e.offers.filter(o=>o.status==='Pending').length,'Programs':e.initiatives.length,'Territory changes':Object.keys(e.territory).length})+label('Treaty negotiations')+(e.offers.slice(-20).reverse().map(o=>'<article><b>'+esc(atlas[o.operation.origin].a[o.operation.index][0])+' · '+esc(o.status)+'</b><p>'+esc(operationText(o.operation))+' · '+esc(o.reason||'Review in '+date(o.due))+'</p></article>').join('')||'<p>No pending treaties.</p>')+label('National programs')+(e.initiatives.slice(-20).reverse().map(o=>'<article><b>'+esc(o.name)+'</b><p>'+esc(o.category)+' · '+esc(o.status)+' · '+money(o.budget)+'</p><meter min="0" max="'+Math.max(1,o.months)+'" value="'+Math.max(0,o.months-o.remaining)+'"></meter></article>').join('')||'<p>No programs.</p>')+label('Latest developments')+e.ledger.slice(0,25).map(x=>'<article><small>'+date(x.m)+'</small><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+'</p></article>').join(''),'full');
+  popup('Executive ledger','<p>Persistent orders, ratifications, initiatives and international developments. Values are fictional simulation estimates.</p>'+cards({'Orders':e.ledger.length,'Treaties pending':e.offers.filter(o=>o.status==='Pending').length,'Programs':e.initiatives.length,'Territory changes':Object.keys(e.territory).length})+btn('treaties','Treaty desk · respond to offers','gold wide')+label('Treaty negotiations')+(e.offers.slice(-20).reverse().map(o=>'<article><b>'+esc(atlas[o.operation.origin].a[o.operation.index][0])+' · '+esc(o.status)+'</b><p>'+esc(operationText(o.operation))+' · '+esc(o.reason||'Review in '+date(o.due))+'</p></article>').join('')||'<p>No pending treaties.</p>')+label('National programs')+(e.initiatives.slice(-20).reverse().map(o=>'<article><b>'+esc(o.name)+'</b><p>'+esc(o.category)+' · '+esc(o.status)+' · '+money(o.budget)+'</p><meter min="0" max="'+Math.max(1,o.months)+'" value="'+Math.max(0,o.months-o.remaining)+'"></meter>'+btn('fundProject:'+o.id,o.status==='Under review'?'Define funded policy':'Extend program')+'</article>').join('')||'<p>No programs.</p>')+label('Latest developments')+e.ledger.slice(0,25).map(x=>'<article><small>'+date(x.m)+'</small><b>'+esc(x.title)+'</b><p>'+esc(x.detail)+'</p></article>').join(''),'full');
 }
 function updateExecutiveMonth() {
   const e=executiveState();
   for(const offer of e.offers.filter(o=>o.status==='Pending'&&o.due<=S.m)){
+    if(offer.stage){treatyMonth(offer);continue;}
     const o=offer.operation,from=regionOwner(o.origin,o.index),partner=from===S.home?o.to:from;
     const treasury=o.to===S.home?S.s.cash:executiveCountry(o.to).cash;
     const foreignBudget=treasury+S.world[o.to].gdp*.3;
@@ -371,7 +372,7 @@ function updateExecutiveMonth() {
     f.last=text;f.m=S.m;
     if(j<2)executiveLog(raw(k)+' · '+f.stance,text,kind,[k]);
   }
-  e.offers=e.offers.slice(-100);
+  if(e.offers.length>100)e.offers=e.offers.filter(x=>x.status==='Pending').concat(e.offers.filter(x=>x.status!=='Pending').reverse()).slice(0,100);
 }
 // Portable local saves. A new campaign keeps a recoverable copy of the previous one.
 function archiveCurrentCampaign(){

@@ -6,14 +6,15 @@ const advisorLessons={
   {title:'Welcome to Sovereign',text:'I’m Avery Shaw, your fictional advisor. Start as a senator to earn the presidency, or choose Direct presidency to govern immediately.',target:'#campaignLobby .lobbyActions',label:'Show game modes'},
   {title:'Keep your campaigns',text:'Continue campaign resumes your autosave. The archive stores three manual saves; Download backup makes a portable copy.',target:'#campaignLobby .lobbyArchive',label:'Show archive'}
  ],
+ primary:[{title:'Win the nomination',text:'Three rounds award up to 300 fictional delegates. Your choices affect trust, party unity and endorsements. Secure 151 to reach the general election.',target:'.primary-panel',label:'Show delegate count'}],
  nomination:[
   {title:'Build your candidate',text:'Enter your senator’s name, age and home state. Pick a party and slogan. These are the foundations of your fictional election campaign.',target:'#candidateName',label:'Show profile'},
   {title:'Choose your own beliefs',text:'Party labels are starting archetypes, not a requirement to follow a fixed ideology. You can customize all six policy positions in campaign headquarters.',target:'.party-picker',label:'Show parties'},
-  {title:'Accept your nomination',text:'When your profile is ready, Accept nomination opens campaign headquarters. You earn presidential power by winning the election.',target:'[data-a="candidateStart"]',label:'Show nomination button'}
+  {title:'Accept your nomination',text:'Select a primary or begin already nominated. Begin campaign opens the selected race. You earn presidential power by winning the election.',target:'[data-a="candidateStart"]',label:'Show nomination button'}
  ],
  candidate:[
   {title:'Welcome, Senator',text:'This is campaign headquarters. You have eight campaign rounds and three actions per round. Your campaign account is separate from the national treasury.',go:'tab:hq',target:'.career-stats',label:'Show campaign dashboard'},
-  {title:'Build your platform and ticket',text:'Open Platform & ticket, pick your policy beliefs and publish your platform. Choose a fictional running mate before advancing the campaign.',go:'tab:platform',target:'.platform-grid',label:'Open platform',done:s=>!!s.career.runningMate,doneText:'Running mate selected.'},
+  {title:'Build your platform and ticket',text:'Open Platform & ticket, pick your policy beliefs and publish your platform. Choose a fictional running mate before advancing the campaign.',go:'tab:platform',target:'.mate-grid',label:'Show ticket choices',done:s=>!!s.career.runningMate,doneText:'Running mate selected.'},
   {title:'Read the electoral map',text:'Each tile shows a state and its electoral votes. Select a state to inspect its simulated support. A presidential ticket normally needs 270 of 538 electoral votes.',go:'tab:hq',target:'.election-map',label:'Show electoral map'},
   {title:'Use your campaign actions',text:'Fundraising raises fictional campaign funds. Rallies, debate, interviews, organization and Senate work use actions; campaigns also consume energy. Rest can restore it.',go:'tab:hq',target:'.action-grid',label:'Show actions',done:s=>s.career.raised>0||s.career.spent>0||s.career.round>0||s.career.actions<3,doneText:'Campaign action completed.'},
   {title:'Follow the media',text:'The media center and Pulse show fictional coverage, public reactions and your campaign updates. The news links lead to real outlets, but in-game coverage is invented.',go:'tab:news',target:'.outlet-grid',label:'Open media center'},
@@ -56,6 +57,7 @@ function advisorHint(s,stage){
  const c=s.career;
  if(stage==='lobby')return 'Choose a senator career or direct presidency. The campaign archive keeps your manual slots and backup options together.';
  if(stage==='nomination')return 'Choose the identity and party you want to roleplay. You can personalize your policy platform in the next screen.';
+ if(stage==='primary')return c.primary.result||'Select a response to advance the nomination contest.';
  if(stage==='candidate'){
   if(!c.runningMate)return 'Your ticket is incomplete. Open Platform & ticket and choose a running mate.';
   if(c.event&&!c.event.resolved)return 'A campaign event is awaiting your response in Headquarters.';
@@ -68,11 +70,16 @@ function advisorHint(s,stage){
  if(stage==='president-elect')return 'The election is won. Take the oath when you’re ready to start governing.';
  if(stage==='lost')return 'You still hold your Senate role. A new election attempt is available.';
  if(s.ending)return 'Your administration has reached an ending. Review your legacy and archive your campaign.';
+ if(s.governance?.inquiry?.active)return 'Congress has opened an inquiry. Open More → Oversight to review the vote and respond.';
+ const pending=s.executive?.offers?.find(x=>x.status==='Pending'&&x.stage==='Counteroffer')||s.executive?.offers?.find(x=>x.status==='Pending'&&x.stage);
+ if(pending)return pending.stage+' · open More → Treaty desk for the timeline and available choices. '+(pending.stage==='Counteroffer'?'Reply before the offer expires.':'Only a ratified deal moves funds or borders.');
  if(s.crisis)return 'An active national crisis needs attention. Read the crisis report and evaluate its choices.';
  if(s.alert)return 'An active security alert needs attention. Review the briefing before advancing time.';
  if(s.s.approval<30)return 'Approval is low. Review the domestic situation and current public concerns.';
- if(s.s.cash<0)return 'The treasury is in deficit. Review the economy and monthly budget.';
- if(Array.isArray(s.wars)&&s.wars.length)return 'There are ongoing conflicts. Check Military and World affairs for updates before advancing time.';
+ if(s.s.supply<15)return 'Supplies are low. New deployments may be delayed. Review defense funding and upkeep.';
+ if(s.s.cash===0)return 'The treasury is depleted. Review the economy and monthly budget.';
+ if(Array.isArray(s.wars)&&s.wars.some(w=>w.p?.includes(s.home)))return 'There are ongoing conflicts. Check Military and World affairs for updates before advancing time.';
+ if(s.term-s.m<=4&&!s.decrees?.includes(0))return 'An election is approaching. Check Domestic → Elections to review approval, debate and campaign before the ballot.';
  if(s.ap===0)return 'You have used your monthly orders. Review the results and advance time when ready.';
  return 'Review your briefing, choose a policy or department, and advance time once you’re satisfied with your decisions.';
 }
@@ -106,7 +113,7 @@ function advisorPoint(step,surface,scroll=false){
 }
 function advisorShow(step,surface){
  if(!step)return;
- if(surface.stage==='candidate'&&step.go)careerUI(step.go);
+ if(surface.stage==='candidate'&&step.go&&step.go!=='tab:'+S.career.tab)careerUI(step.go);
  else if(surface.stage==='president'&&step.go){
   if(busy)return;
   if(step.go==='example'){act('world');const input=document.getElementById('order');if(!input.value.trim())input.value='Show economy';}

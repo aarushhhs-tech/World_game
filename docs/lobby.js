@@ -18,7 +18,7 @@
   modal.addEventListener('close',()=>{if(custom){const previous=custom;custom=null;if(S===previous)openLobby();else reveal();}});
   function openLobby(){
     if(busy)return toast('Wait for the current operation');
-    hideCareer();
+    hideCareer();document.body.classList.remove('map-expanded');
     if(modal.open)closeModal();
     const tutorial=document.getElementById('guideTutorial');if(tutorial?.open)tutorial.close();
     if(!menu.open&&!document.body.classList.contains('lobby-open'))speed=clockSpeed;

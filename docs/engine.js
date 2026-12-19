@@ -62,7 +62,7 @@ function evolvingLeadership(){
  for(const k of ids.filter(k=>k!==S.home)){
  const w=S.world[k];if(!w)continue;
  const p=S.threads.leaderProfiles[k] ||= {style:diplomaticStyles[ids.indexOf(k)%5],since:0,term:48+ids.indexOf(k)%12};
- if(S.m>=p.since+p.term){
+ if(S.m>=p.since+p.term&&!/republic|democra|parliament/i.test(w.gov)){
  const old=w.leader;w.leader=person(500+ids.indexOf(k)+S.m);
  p.since=S.m;p.style=diplomaticStyles[(ids.indexOf(k)+S.m)%5];
  notice('SIMULATION · Leadership transition in '+raw(k)+': '+old+' succeeded by fictional leader '+w.leader,[k],true);
@@ -217,7 +217,8 @@ function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profil
   executiveState();
   equip(mil);
   initGovernance(profile);
-  let pair = ['SDN', 'SDS', 'ETH'].filter((k) => k !== home).slice(0, 2);
+  const openings=[['SDN','SDS','ETH'],['BOL','PRY','PER'],['MNG','KAZ','CHN'],['DZA','MAR','TUN']];
+  let pair = openings[Math.floor(seed(S.seed+39)*openings.length)].filter((k) => k !== home).slice(0, 2);
   startWar(...pair);
   syncWorld();
   me.growth = 2.4;
@@ -229,7 +230,7 @@ function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profil
   notice('A new administration takes office in ' + S.name, [home]);
   notice('Shipping delays spread as dockworkers plan walkout', [home]);
   notice('Naval drills intensify in the western Pacific', ['CHN', 'JPN']);
-  notice('Technology shares surge on new chip orders', []);
+  notice(['Technology shares surge on new chip orders','Retail firms brace for higher import costs','Renewable infrastructure draws new lending'][Math.floor(seed(S.seed+63)*3)], []);
   notice('Delegates prepare for the G20 summit', []);
   layer = 0;
   selected = '';
@@ -469,6 +470,7 @@ function month() {
   historicalMonth();
   updateExecutiveMonth();
   governanceMonth();
+  inquiryMonth();internationalMonth();
   careerPromiseMonth();
   syncWorld();
   snapshot();
@@ -513,12 +515,20 @@ function encodeSave() {
     Array.from(new TextEncoder().encode(JSON.stringify(S)), (b) => String.fromCharCode(b)).join(''),
   );
 }
+let saveWarning=false;
 function save() {
   S.rng = rngState;
   try {
     localStorage.setItem(saveKey, JSON.stringify(S));
+    if(saveWarning&&document.body){document.getElementById('saveWarning')?.remove();saveWarning=false;}
     return true;
   } catch {
+    if(typeof document.createElement==='function'&&document.body){
+      saveWarning=true;
+      const warning=document.getElementById('saveWarning')||document.createElement('button');
+      warning.id='saveWarning';warning.type='button';warning.textContent='Autosave failed · Download backup';warning.onclick=downloadCampaign;
+      (document.querySelector('dialog[open]')||document.body).append(warning);
+    }
     return false;
   }
 }

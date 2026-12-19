@@ -247,6 +247,16 @@ function scripts(segment=0) {
     'Finance desk: '+(isEconomy?'The markets are evaluating the fiscal implications.':'Analysts are tracking the broader economy.')+' Treasury '+money(a.cash)+', GDP '+money(a.gdp)+', inflation '+a.inflation+'% and monthly balance '+signed(ledger().net)+'B.',
     'Evening world report: '+(w?'The simulation records '+S.wars.length+' active international conflicts, while policymakers debate peaceful settlement.':'There are no active recorded conflicts.')+' '+(partner?'Diplomatic attention turns to '+raw(partner)+'.':'The next cabinet briefing is expected soon.')
   ];
+  const caseFile=e.offers.find(x=>x.stage&&t.startsWith(treatyName(x)+' · '));
+  if(caseFile){
+    const x=caseFile,price=money(x.operation.amount),subject=treatyName(x);
+    return [subject+' talks · '+price+' at stake. '+x.reason,
+      'Congress watch · '+(x.votes?x.votes+' voted in favor.':'A majority has yet to be recorded.')+' '+(x.protections?'Resident protections are attached.':'No rights charter is attached.'),
+      raw(treatyPartner(x))+' and '+S.name+' · '+x.stage+'. '+x.reason,
+      'Communities · '+subject+' residents face '+(x.status==='Ratified'?'a change in government.':'uncertainty over sovereignty.')+' Public approval is '+a.approval+'%.',
+      'Markets · '+price+(x.status==='Ratified'?' settled.':' remains unspent.')+' Treasury '+money(a.cash)+'.',
+      'Treaty timeline · '+x.history.map(h=>h.stage).join(' → ')+'. '+x.reason];
+  }
   return lenses.map((line,i)=>t+'. '+line+' '+(i===1||i===2?detail:''));
 }
 function tv(i = 0, segment = 0) {
@@ -255,7 +265,7 @@ function tv(i = 0, segment = 0) {
   channel = i;
   sceneStep = 0;
   let script = scripts(tvSegment)[i],
-    breaking = !!S.urgent || !!S.crisis;
+    breaking = !!S.urgent || !!S.crisis || !!S.log[tvSegment]?.major;
   popup(
     'Broadcast center',
     group(

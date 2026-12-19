@@ -15,8 +15,8 @@ assert.equal(atlas[op.origin].a[op.index][0],'Texas');assert.equal(op.to,'MEX');
 const initial=S.s.cash, initialGDP=S.s.gdp, initialPop=S.world.USA.pop;
 execute('Sell Texas to Mexico for $2 trillion');
 assert.equal(regionOwner(op.origin,op.index),'USA');assert.equal(S.s.cash,initial);assert.equal(S.executive.offers[0].status,'Pending');
-S.m++;updateExecutiveMonth();assert.equal(S.executive.offers[0].status,'Rejected');assert.equal(regionOwner(op.origin,op.index),'USA');
-S.threads.sandboxMode=[['mode','sandbox']];
+S.m++;updateExecutiveMonth();assert.equal(S.executive.offers[0].stage,'Counteroffer');for(let i=0;i<3;i++){S.m++;updateExecutiveMonth();}assert.equal(S.executive.offers[0].status,'Expired');assert.equal(regionOwner(op.origin,op.index),'USA');
+S.threads.sandboxMode=[['mode','god']];
 execute('Sell Texas to Mexico for $2 trillion');assert.equal(regionOwner(op.origin,op.index),'MEX');assert.equal(S.s.cash,initial+2000);assert(S.s.gdp<initialGDP);assert(S.world.USA.pop<initialPop);assert(S.executive.foreign.MEX.debt>0);
 assert(!ownRegion(op.index));assert(localReason(op.index,0));assert(S.executive.territory[op.origin+':'+op.index]);
 execute('Set income tax to 20% and raise healthcare to $14 billion');assert.equal(S.policy.tax,20);assert.equal(S.policy.health,14);
@@ -29,6 +29,6 @@ S.term=168;S.m=126;save();const data=JSON.stringify(S);loadSave(data);assert.equ
 assert.throws(()=>cleanExecutiveOps([{kind:'policy',key:'tax',value:900}]));assert.throws(()=>cleanExecutiveOps([{kind:'territory',origin:'XXX',index:0,to:'USA',amount:1}]));assert.throws(()=>cleanExecutiveOps([{kind:'initiative',name:'P',category:'Not implemented',amount:1,months:2}]));
 const denied=localExecutivePlan('Set income tax to 19% and then invent teleportation');assert(denied.error);
 newGame('USA','',0,0,0,{seed:80,term:48});S.world.MEX.rel=20;S.parliament=65;
-const p=localExecutivePlan('Sell Texas to Mexico for $1 billion').operations[0];const cash=S.s.cash;execute('Sell Texas to Mexico for $1 billion');S.m++;updateExecutiveMonth();assert.equal(S.executive.offers[0].status,'Ratified');assert.equal(regionOwner(p.origin,p.index),'MEX');assert.equal(S.s.cash,cash+1);
+const p=localExecutivePlan('Sell Texas to Mexico for $1 billion').operations[0];const cash=S.s.cash;execute('Sell Texas to Mexico for $1 billion');assert.equal(treatyAction(S.executive.offers[0].id,'protect'),'');for(let i=0;i<3;i++){S.m++;updateExecutiveMonth();}assert.equal(S.executive.offers[0].status,'Ratified');assert.equal(regionOwner(p.origin,p.index),'MEX');assert.equal(S.s.cash,cash-5+1);
 console.log('Executive tests passed: priced transfers, refusal and ratification, policy bundle, market regulation, programs, aid, transit, foreign AI, extended save, invalid proposals.');
 `,ctx);

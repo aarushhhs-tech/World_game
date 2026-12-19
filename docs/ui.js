@@ -399,7 +399,7 @@ function render() {
     '<h2>Morning briefing</h2>' +
     ib('log', 'log', 'Activity log') +
     '</div>' +
-    briefBody();
+    caseNotice()+briefBody();
   $('#ideas').innerHTML = icon('light', 17) + '<span>' + (unlocked() ? '∞' : S.ap + '/6') + ' orders</span>';
   $('#ideas').title = 'Suggested commands';
   $('#live').innerHTML = icon('radio', 17) + ' World news';

@@ -95,7 +95,7 @@ function paint() {
     '</select>' +
     icon('down', 15) +
     '</label>' +
-    ib('find', 'search', 'Find a country or province');
+    ib('find', 'search', 'Find a country or province')+ib('mapFocus','expand',document.body?.classList?.contains('map-expanded')?'Exit full map':'Full map');
   $('#legend').innerHTML =
     layer === 0
       ? Object.entries(palette)

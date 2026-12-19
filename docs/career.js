@@ -60,7 +60,7 @@ const candidateCash=n=>'$'+round(n).toLocaleString('en-US')+'M';
 // Synthetic ballots use congressional-seat weighting and a fixed seeded turnout variation.
 const simulatedTurnout=(code)=>Math.round(Math.max(1,stateByCode(code)[2]-2)*460000*(.82+seed(S.seed+electoralStates.findIndex(x=>x[0]===code)*53)*.36));
 const candidateYear=()=>S.career?.year||2028;
-const candidateDate=()=>S.career.phase==='president-elect'?'January '+(candidateYear()+1)+' · inauguration':S.career.phase==='counting'||S.career.phase==='lost'?'November '+candidateYear()+' · election night':(careerRounds[S.career.round]||careerRounds[7])+' '+candidateYear();
+const candidateDate=()=>S.career.phase==='primary'?'Spring · Nomination '+candidateYear():S.career.phase==='president-elect'?'January '+(candidateYear()+1)+' · inauguration':S.career.phase==='counting'||S.career.phase==='lost'?'November '+candidateYear()+' · election night':(careerRounds[S.career.round]||careerRounds[7])+' '+candidateYear();
 const partyMark=id=>'<span class="party-mark party-'+id+'" style="--party:'+careerParty(id).color+'"><b>'+careerParty(id).mark+'</b><small>★ ★ ★</small></span>';
 const outletMark=(id)=>'<span class="outlet-mark outlet-'+campaignOutlets[id][1]+'">'+esc(campaignOutlets[id][0])+'</span>';
 const candidateSlogan=c=>cleanLabel(c.slogan,75)||'A new chapter for America';
@@ -79,7 +79,7 @@ function careerState(profile={}){
 }
 function validateCareer(a){
  if(!a.career)return;const c=a.career,ok=v=>{if(!v)throw Error('Invalid candidate campaign');};
- ok(a.home==='USA'&&c.v===1&&careerParties.some(p=>p.id===c.party)&&['candidate','counting','president-elect','lost','president'].includes(c.phase));
+ ok(a.home==='USA'&&c.v===1&&careerParties.some(p=>p.id===c.party)&&['primary','candidate','counting','president-elect','lost','president'].includes(c.phase));
  ok(Number.isInteger(c.year)&&c.year>=2028&&c.year<=2200&&Number.isInteger(c.round)&&c.round>=0&&c.round<=8&&Number.isInteger(c.actions)&&c.actions>=0&&c.actions<=3);
  ok(stateByCode(c.senate)&&stateByCode(c.selected)&&Array.isArray(c.platform)&&c.platform.length===careerIssues.length&&c.platform.every(n=>[0,1,2].includes(n)));
  ok(Array.isArray(c.initialPlatform)&&c.initialPlatform.length===6&&Array.isArray(c.campaignStates)&&c.campaignStates.length===51&&c.campaignStates.every((s,i)=>s.code===electoralStates[i][0]&&[s.base,s.field,s.visits,s.opposition,s.noise].every(Number.isFinite)));
@@ -92,13 +92,17 @@ function validateCareer(a){
    ok(tickets.includes(c.result.winner)&&Array.isArray(c.result.states)&&c.result.states.length===51&&new Set(c.result.states.map(r=>r.code)).size===51&&Object.keys(c.result.ev).length===tickets.length&&Object.entries(c.result.ev).every(([k,v])=>tickets.includes(k)&&Number.isInteger(v)&&v>=0)&&sum(Object.values(c.result.ev))===538&&c.result.states.every(r=>stateByCode(r.code)&&tickets.includes(r.winner)&&Array.isArray(r.shares)&&r.shares.length===tickets.length&&r.shares.every(v=>Number.isFinite(v)&&v>=0&&v<=100)&&Array.isArray(r.awards)&&r.awards.every(([k,v])=>tickets.includes(k)&&Number.isInteger(v)&&v>0)&&sum(r.awards.map(x=>x[1]))===stateByCode(r.code)[2]));
    ok(c.phase==='counting'&&c.reveal<51||['president-elect','president'].includes(c.phase)&&c.result.winner===c.party&&c.reveal===51||c.phase==='lost'&&c.result.winner!==c.party&&c.reveal===51);
  }
- else ok(c.phase==='candidate');
+ else ok(c.phase==='candidate'||c.phase==='primary'&&c.primary);
 }
 function startCandidate(profile){
  const p=careerParty(profile.party),name=cleanLabel(profile.name,45)||'Alex Morgan',senate=stateByCode(profile.senate)?profile.senate:'TX';
  newGame('USA','',0,0,0,{n:name,party:p.name,term:48,age:clamp(Number(profile.age)||45,35,85),seed:profile.seed||undefined,goal:'free'});
  S.calendarStart=(profile.year||2028)+1;
  S.career=careerState({...profile,party:p.id,senate});S.player.party=p.name;
+ if(profile.primary){
+   S.career.phase='primary';S.career.primary={round:0,delegates:0,endorsements:[],result:''};
+   S.career.records=[{r:0,t:'Senator '+name+' enters the fictional nomination contest.'}];
+ }
  // National finances are not campaign finances; no executive action is available.
  S.world.USA.leader='Incumbent administration (fictional)';
  save();
@@ -166,6 +170,7 @@ const campaignEvents=[
 function careerAdvance(){
  const c=S.career;if(c.phase!=='candidate')return 'Campaign has ended.';
  if(!c.runningMate)return 'Choose a vice-presidential running mate before proceeding.';
+ if(c.event&&!c.event.resolved){c.trust=clamp(c.trust-2);careerRecord('Unanswered event · credibility falls by 2.');}
  c.round++;c.energy=clamp(c.energy+11);c.cash=round(c.cash+2.5);c.raised=round(c.raised+2.5);
  c.momentum=clamp(c.momentum*.9+(rand()-.52)*2,-20,20);
  for(const st of c.campaignStates){st.opposition=clamp(st.opposition+(rand()>.72?1.5:0),0,13);st.field=round(st.field*.94);}
@@ -228,7 +233,7 @@ function careerPromiseMonth(){
 }
 function careerSetup(){
  const stateOpts=electoralStates.filter(x=>x[0]!=='DC').slice().sort((a,b)=>a[1].localeCompare(b[1])).map(x=>[x[0],x[1]]);
- popup('Road to the White House','<div class="candidate-intro"><div class="candidate-seal">★<b>2028</b>★</div><div><small>CONTEMPORARY REALISTIC FICTION</small><h2>From Senator to President</h2><p>You have accepted a fictional presidential nomination. Build your ticket and win the election before the world map and executive departments unlock.</p></div></div><label>Your senator’s name<input id="candidateName" maxlength="45" placeholder="Alex Morgan"></label><label>Age<input id="candidateAge" type="number" min="35" max="85" value="45"></label><label>Representing<select id="candidateState">'+opt(stateOpts,'TX')+'</select></label><h3>Select your party</h3><div class="party-picker">'+careerParties.map((p,i)=>'<label class="party-choice" style="--party:'+p.color+'"><input type="radio" name="candidateParty" value="'+p.id+'" '+(i===0?'checked':'')+'>'+partyMark(p.id)+'<span><b>'+p.name+'</b><small>'+p.tone+'</small></span></label>').join('')+'</div><label>Campaign slogan<input id="candidateSlogan" maxlength="75" placeholder="A new chapter for America"></label><p class="fiction-note">All candidates, polls, donations, vote outcomes and news stories are fictional. Party labels are real; initial platforms are simplified and fully editable. The game is not affiliated with any party or broadcaster.</p>'+group(btn('candidateStart','Accept nomination','gold'),btn('dismiss','Cancel')),'full');
+ popup('Road to the White House','<div class="candidate-intro"><div class="candidate-seal">★<b>2028</b>★</div><div><small>CONTEMPORARY REALISTIC FICTION</small><h2>From Senator to President</h2><p>Choose a nomination route for the fictional presidential race. Build your ticket and win the election before the world map and executive departments unlock.</p></div></div><label>Starting point<select id="nominationRoute"><option value="nominee">Already nominated · general election</option><option value="primary">Contest the nomination · primary</option></select></label><label>Your senator’s name<input id="candidateName" maxlength="45" placeholder="Alex Morgan"></label><label>Age<input id="candidateAge" type="number" min="35" max="85" value="45"></label><label>Representing<select id="candidateState">'+opt(stateOpts,'TX')+'</select></label><h3>Select your party</h3><div class="party-picker">'+careerParties.map((p,i)=>'<label class="party-choice" style="--party:'+p.color+'"><input type="radio" name="candidateParty" value="'+p.id+'" '+(i===0?'checked':'')+'>'+partyMark(p.id)+'<span><b>'+p.name+'</b><small>'+p.tone+'</small></span></label>').join('')+'</div><label>Campaign slogan<input id="candidateSlogan" maxlength="75" placeholder="A new chapter for America"></label><p class="fiction-note">All candidates, polls, donations, vote outcomes and news stories are fictional. Party labels are real; initial platforms are simplified and fully editable. The game is not affiliated with any party or broadcaster.</p>'+group(btn('candidateStart','Begin campaign','gold'),btn('dismiss','Cancel')),'full');
 }
 function campaignTileMap(c,poll,results=false){
  const revealed=results?new Set(c.result.states.slice(0,c.reveal).map(x=>x.code)):null;
@@ -285,8 +290,8 @@ function showCareer(){
  if(!careerLocked())return hideCareer();const c=S.career,d=careerElement();if(!d)return;
  document.body.classList.add('candidate-mode');clockSet(0);
  const p=careerParty(c.party),poll=careerPoll(c);
- d.innerHTML='<div class="career-shell" style="--party:'+p.color+'"><header class="career-header"><div class="career-brand">★ <span>SOVEREIGN</span></div><span class="career-date">'+esc(candidateDate())+'</span>'+cbtn('backup','Save / export')+cbtn('menu','Main menu')+'</header><div class="career-banner"><div>'+partyMark(c.party)+'<div><small>'+(c.phase==='candidate'?'UNITED STATES SENATOR · NOMINATED CANDIDATE':c.phase==='lost'?'SENATOR · ELECTION DEFEAT':c.phase==='president-elect'?'PRESIDENT-ELECT':'PRESIDENTIAL ELECTION')+'</small><h1>'+esc(S.player.n)+'</h1><p>'+esc(p.name)+' · '+esc(candidateSlogan(c))+'</p></div></div><span class="locked-indicator">🔒 Executive powers locked</span></div>'+
- (c.phase==='candidate'?'<div class="career-stats">'+[['Campaign fund',candidateCash(c.cash)],['Actions left',c.actions+'/3'],['Projected EV',poll.ev+'/538'],['Poll estimate',poll.vote+'%']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><nav class="career-nav" aria-label="Campaign departments">'+[['hq','Headquarters'],['platform','Platform & ticket'],['news','Media center'],['pulse','Pulse']].map(([k,n])=>cbtn('tab:'+k,n,c.tab===k?'active':'')).join('')+'</nav><main class="career-body">'+(c.tab==='platform'?careerPlatform(c):c.tab==='news'?careerNews(c,poll):c.tab==='pulse'?careerPulse(c):careerHQ(c,poll))+'</main>':'<main class="career-body">'+careerElectionPanel(c,poll)+'</main>')+
+ d.innerHTML='<div class="career-shell" style="--party:'+p.color+'"><header class="career-header"><div class="career-brand">★ <span>SOVEREIGN</span></div><span class="career-date">'+esc(candidateDate())+'</span>'+cbtn('backup','Save / export')+cbtn('menu','Main menu')+'</header><div class="career-banner"><div>'+partyMark(c.party)+'<div><small>'+(c.phase==='primary'?'UNITED STATES SENATOR · NOMINATION CONTEST':c.phase==='candidate'?'UNITED STATES SENATOR · NOMINATED CANDIDATE':c.phase==='lost'?'SENATOR · ELECTION DEFEAT':c.phase==='president-elect'?'PRESIDENT-ELECT':'PRESIDENTIAL ELECTION')+'</small><h1>'+esc(S.player.n)+'</h1><p>'+esc(p.name)+' · '+esc(candidateSlogan(c))+'</p></div></div><span class="locked-indicator">🔒 Executive powers locked</span></div>'+
+ (c.phase==='primary'?primaryPanel(c):c.phase==='candidate'?'<div class="career-stats">'+[['Campaign fund',candidateCash(c.cash)],['Actions left',c.actions+'/3'],['Projected EV',poll.ev+'/538'],['Poll estimate',poll.vote+'%']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><nav class="career-nav" aria-label="Campaign departments">'+[['hq','Headquarters'],['platform','Platform & ticket'],['news','Media center'],['pulse','Pulse']].map(([k,n])=>cbtn('tab:'+k,n,c.tab===k?'active':'')).join('')+'</nav><main class="career-body">'+(c.tab==='interview'?pressPanel(c):c.tab==='platform'?careerPlatform(c):c.tab==='news'?careerNews(c,poll):c.tab==='pulse'?careerPulse(c):careerHQ(c,poll))+'</main>':'<main class="career-body">'+careerElectionPanel(c,poll)+'</main>')+
  '<footer class="career-footer">FICTIONAL SIMULATION · Election and media data generated in game · <span>Real-world reference: National Archives 2024/2028 allocation</span></footer></div>';
  if(!d.open)d.showModal();
  if(typeof advisorQueue==='function')advisorQueue();
@@ -294,22 +299,31 @@ function showCareer(){
 function careerUI(cmd){
  const c=S.career,[a,b]=cmd.split(':');let err='';
  if(a==='menu'){hideCareer();document.getElementById('mainMenu')?.click();return;}
- if(a==='backup'){downloadCampaign();const msg=document.createElement('div');msg.className='career-alert';msg.textContent='Local campaign saved; portable backup requested.';careerDialog.querySelector('.career-shell')?.prepend(msg);setTimeout(()=>msg.remove(),3500);return;}
+ if(a==='backup'){downloadCampaign();const msg=document.createElement('div');msg.className='career-alert';msg.textContent=saveWarning?'Autosave failed. Portable backup requested.':'Local campaign saved. Portable backup requested.';careerDialog.querySelector('.career-shell')?.prepend(msg);setTimeout(()=>msg.remove(),3500);return;}
  if(a==='tab'){if(['hq','platform','news','pulse'].includes(b))c.tab=b;save();}
  if(a==='state'&&stateByCode(b)){c.selected=b;save();}
  if(a==='outlet'&&campaignOutlets[+b]){c.outlet=+b;save();}
- if(a==='perform')err=careerPerform(b,{message:careerDialog.querySelector('#careerSpeech')?.value,tone:careerDialog.querySelector('#careerDebate')?.value});
+ if(a==='primary')primaryChoice(+b);
+ if(a==='answer')pressAnswer(+b);
+ if(a==='perform'&&b==='interview'&&c.phase==='candidate'&&c.actions>0){c.tab='interview';save();}
+ else if(a==='perform')err=careerPerform(b,{message:careerDialog.querySelector('#careerSpeech')?.value,tone:careerDialog.querySelector('#careerDebate')?.value});
  if(a==='advance')err=careerAdvance();
  if(a==='event')err=careerEvent(+b);
- if(a==='mate')err=careerChooseMate(+b);
+ if(a==='mate'){
+   const beliefs=careerIssues.map((_,i)=>+careerDialog.querySelector('#belief'+i).value);
+   if(beliefs.some((v,i)=>v!==c.platform[i])||careerDialog.querySelector('#careerSlogan').value!==c.slogan||careerDialog.querySelector('#careerManifesto').value!==c.manifesto){
+     const notice=document.createElement('div');notice.className='career-alert';notice.textContent='Publish your platform edits before choosing a running mate.';careerDialog.querySelector('.career-shell').prepend(notice);setTimeout(()=>notice.remove(),4000);return;
+   }
+   err=careerChooseMate(+b);
+ }
  if(a==='pulsePost'){const text=cleanLabel(careerDialog.querySelector('#careerPulseText')?.value,350);if(text){c.pulse ||= [];c.pulse.unshift(text);c.pulse=c.pulse.slice(0,35);careerRecord('Campaign Pulse post · '+text.slice(0,150));save();}}
  if(a==='pulseLike'){c.likes ||= {};c.pulse ||= [];const feed=c.pulse.map(p=>'own:'+careerHash(p)).concat(c.records.slice(0,8).map(r=>'wire:'+r.r+':'+careerHash(r.t)));const id=feed[+b];if(id){if(c.likes[id])delete c.likes[id];else c.likes[id]=true;const likes=Object.keys(c.likes);if(likes.length>300)delete c.likes[likes[0]];save();}}
  if(a==='platformSave')err=careerSetPlatform(careerIssues.map((_,i)=>+careerDialog.querySelector('#belief'+i).value),careerDialog.querySelector('#careerSlogan').value,careerDialog.querySelector('#careerManifesto').value);
  if(a==='reveal')careerReveal();
  if(a==='revealAll')careerReveal(true);
  if(a==='inaugurate'&&inaugurateCandidate()){hideCareer();document.body.classList.remove('lobby-open');render();cutscene('Inauguration','President '+S.player.n+' takes the oath of office. The world is now yours to govern.',3);return;}
- if(a==='retry'&&c.phase==='lost'){const profile={party:c.party,name:S.player.n,senate:c.senate,slogan:c.slogan,age:S.player.age+4,year:c.year+4,attempts:c.attempts+1};archiveCurrentCampaign();startCandidate(profile);showCareer();return;}
- showCareer();if(err){const msg=document.createElement('div');msg.className='career-alert';msg.setAttribute('role','status');msg.textContent=err;careerDialog.querySelector('.career-shell').prepend(msg);setTimeout(()=>msg.remove(),4000);}
+ if(a==='retry'&&(c.phase==='lost'||c.phase==='primary'&&c.primary.result)){const profile={primary:c.phase==='primary',party:c.party,name:S.player.n,senate:c.senate,slogan:c.slogan,age:S.player.age+4,year:c.year+4,attempts:c.attempts+1};archiveCurrentCampaign();startCandidate(profile);showCareer();return;}
+ showCareer();if(['tab','answer','inaugurate','primary','retry'].includes(a)||a==='perform'&&b==='interview')careerDialog.scrollTop=0;if(err){const msg=document.createElement('div');msg.className='career-alert';msg.setAttribute('role','status');msg.textContent=err;careerDialog.querySelector('.career-shell').prepend(msg);setTimeout(()=>msg.remove(),4000);}
 }
 function careerAgenda(){
  const c=S.career;if(!c||c.phase!=='president')return '<p>No prior election campaign in this sandbox.</p>';

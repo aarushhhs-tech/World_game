@@ -260,6 +260,9 @@ async function requestBrief(text, k, i, context = '') {
     sandboxMode: campaignMode(),
     initiatives: executiveState().initiatives.slice(-10),
     territory: Object.entries(executiveState().territory).slice(-12),
+    negotiations: pendingTreaties().slice(-6).map(x=>({region:treatyName(x),partner:treatyPartner(x),stage:x.stage,price:x.operation.amount,counter:x.counter,nextReview:x.due,protections:x.protections})),
+    policyCommitments: S.career?.promises||[],
+    oversight: govState().inquiry,
     policies: S.policy,
     planKinds: executiveKinds,
     recentOrders: S.aiLog.slice(0, 6).map(a => [a.input, a.result?.narration]),
@@ -479,6 +482,8 @@ async function issue(text, context = '') {
   if (!text || busy || S.ending) return;
   if(careerLocked())return toast('Campaign mode: win the election to unlock presidential commands.');
   if (!context) {
+    text=text.replace(/^(?:could you |can you |please |i(?:'d| would) like to |i want to |let[’']s |order my (?:team|cabinet) to )+/i,'').replace(/[?.!]+$/,'').trim();
+    if(mandateCommand(text)){$('#order').value='';return;}
     if (governanceCommand(text)) { const el=$('#order'); if(el)el.value=""; return; }
     if (/^(?:show|open|review|view) (?:the )?(?:executive ledger|orders ledger|initiatives|territorial treaties)$/i.test(text)) return executiveLedger();
     const plan = localExecutivePlan(text);
@@ -494,6 +499,9 @@ async function issue(text, context = '') {
     k = ids.includes(context) ? context : targetFor(text),
     i = matchOrderName(t,S.regions.map((r,j)=>[j,r.n])) ?? -1,
     direct = context ? '' : directOrder(t, k, i);
+  if(!context&&/^(?:show|open|view)\b/i.test(text)&&/^(?:zoom:0|economy|military|science|assembly|resources|settings|fortune)$/.test(direct)){
+    $('#order').value='';return act(direct==='zoom:0'?'world':direct);
+  }
   if (direct && /^(assembly|resources|science|economy|fortune):?/.test(direct) && !/^(open|show|view)\b/i.test(text)) direct = '';
   if (!context && /^(clock:|turn$|save$|settings$|zoom:)/.test(direct)) { $('#order').value=''; return act(direct); }
   if (!context && /^(open|show|view) (the )?(world )?sandbox$/.test(t) && typeof sandboxPanel==='function') { $('#order').value=''; return sandboxPanel(); }
@@ -535,7 +543,7 @@ async function issue(text, context = '') {
   S.suggest = r.followUpOptions;
   S.last = text;
   if (r.clarify)
-    return popup('Clarification', '<p>' + esc(r.clarify) + '</p>' + btn('clarify', 'Revise order'));
+    return orderQuestion(text,r.clarify);
   if (!r.feasible) return responseDialog(r, 'Order declined');
   if (!context && !direct && r.operations?.length) return previewExecutive({operations:r.operations,source:'AI-proposed, engine-validated plan'},text);
   if (!context && !direct && endpoint && !r.failed && !r.operations?.length) return previewExecutive({operations:[{kind:'review',name:cleanLabel(text,100),category:classifyInitiative(text)}],source:'AI briefing · no executable operation proposed',note:r.narration},text);

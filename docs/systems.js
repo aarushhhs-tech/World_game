@@ -186,7 +186,7 @@ function validateSave(a) {
   }
   for(const [key,owner] of Object.entries(a.threads?.territoryOwners||{})){const [k,i]=key.split(':');ok(ids.includes(k)&&atlas[k].a[+i]&&ids.includes(owner));}
   validateGovernance(a);
-  validateCareer(a);
+  validateCareer(a);validateMandate(a);
   if(a.calendarStart!=null)ok(Number.isInteger(a.calendarStart)&&a.calendarStart>=2029&&a.calendarStart<=2201);
   scan(a);
 }

@@ -29,11 +29,12 @@ function act(token) {
   if(a==='candidateSetup')return careerSetup();
   if(a==='candidateStart'){
     const p=document.querySelector('input[name=candidateParty]:checked')?.value||'dem';
-    archiveCurrentCampaign();startCandidate({party:p,name:$('#candidateName').value,age:$('#candidateAge').value,senate:$('#candidateState').value,slogan:$('#candidateSlogan').value});firstRun=false;closePanel(false);closeModal();render();showCareer();return;
+    archiveCurrentCampaign();startCandidate({party:p,primary:$('#nominationRoute').value==='primary',name:$('#candidateName').value,age:$('#candidateAge').value,senate:$('#candidateState').value,slogan:$('#candidateSlogan').value});firstRun=false;closePanel(false);closeModal();render();showCareer();return;
   }
   if(careerGuardAction(a))return toast('Executive powers are locked until inauguration.');
   if(a==='careerAgenda')return popup('Election mandate & campaign promises',careerAgenda(),'full');
   if(a==='promise'){const p=S.career?.promises?.[i];if(p)return previewExecutive({source:'Election mandate',operations:[{kind:'policy',key:p.key,value:p.target}]},p.title+' campaign pledge');return;}
+  if(mandateAction(a,k,b))return;
   if(handleGovernance(a,k,b,i,j))return;
   if(a==='commandHandbook'){closePanel();document.getElementById('guideToggle')?.click();return;}
   if(a==='executiveConfirm')return commitExecutive();
@@ -449,6 +450,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     return act({ o: 'office', t: 'tv', p: 'clock:0', '?': 'help', ' ': 'turn' }[e.key]);
   }
+  if (e.key === 'Escape'&&document.body.classList.contains('map-expanded'))return act('mapFocus');
   if (e.key === 'Escape') closePanel();
   if (e.key === '/' && !e.target.matches('input,textarea,select')) {
     e.preventDefault();

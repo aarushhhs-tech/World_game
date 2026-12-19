@@ -267,7 +267,7 @@ function legacyPanel(){
 function briefingPanel(){
   const g=govState(),decision=S.crisis||S.alert||S.dyn||S.events.length||S.summit>=0;
   return '<div class="gov-hero"><div><small>OFFICE OF THE PRESIDENT</small><h2>Presidential briefing</h2><p>'+date()+' · '+esc(S.name)+'</p></div>'+icon('sun',38)+'</div>'+
-    (decision?btn('brief','Resolve urgent decision','gold wide'):btn('turn','Advance to next month','gold wide'))+
+    caseNotice()+(decision?btn('brief','Resolve urgent decision','gold wide'):btn('turn','Advance to next month','gold wide'))+
     '<div class="gov-grid">'+briefEntries().map(([category,title,body,action])=>'<article class="brief-card"><small>'+esc(category)+'</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p>'+btn(action,'Open report','link')+'</article>').join('')+'</div>'+
     group(btn('newspaper','Read today’s newspaper'),btn('legacyDashboard','Presidential legacy'),btn('address','Address the nation'));
 }
@@ -278,7 +278,7 @@ function governancePanel(){
     '<label>Appoint vice president<input id="viceName" maxlength="45" placeholder="'+esc(g.vice)+'"></label>'+btn('appointVice','Appoint','gold')+
     label('Legislative caucuses')+'<div class="caucus-chart">'+g.caucuses.map((c,i)=>'<div style="width:'+c.seats+'%;background:'+['#77b1f5','#d5aa71','#7ed4aa','#bf9bd5','#aab7c4'][i]+';height:15px" title="'+esc(caucusNames[i])+'"></div>').join('')+'</div>'+
     g.caucuses.map((c,i)=>'<article>'+row(caucusNames[i],c.seats+' seats')+metricBar('Support for administration',c.support)+btn('caucus:'+i,'Negotiate commitments $2B','',reason(2,'caucus'+i))+'</article>').join('')+
-    group(btn('assembly','Bills and courts'),btn('domestic:Elections','Campaign'),btn('electionDesk','Election results'),btn('cabinet','Cabinet'),btn('people','Voter groups'))+
+    group(btn('treaties','Treaty desk'),btn('oversight','Oversight'),btn('assembly','Bills and courts'),btn('domestic:Elections','Campaign'),btn('electionDesk','Election results'),btn('cabinet','Cabinet'),btn('people','Voter groups'))+
     label('Regional governments')+g.governors.map((v,i)=>!ownRegion(i)?'':'<article>'+row(esc(v.name),round(v.loyalty)+'% cooperation')+'<p>Autonomy index '+round(v.autonomy)+' · unrest '+S.regions[i].unrest+'%</p>'+group(btn('region:'+S.home+':'+i,'Regional office'),btn('governor:'+i,'Negotiate autonomy $3B','',reason(3,'governor'+i)),btn('regionalVote:'+i,'Hold autonomy referendum','',S.regions[i].sep<35&&v.autonomy<15?'Low autonomy demand':reason(4,'regionalVote'+i)))+'</article>').join('');
 }
 function exchangePanel(){

@@ -19,6 +19,10 @@ function milMonth() {
   for (let u of S.units) {
     if(u.transit && u.transit.arrive<=S.m){
       const dest=u.transit.to;
+      if(S.s.supply<15&&!u.transit.delayed&&campaignMode()==='realistic'){
+        u.transit.delayed=true;u.transit.arrive++;u.m=clamp(u.m-5);
+        executiveLog('Shipment delayed',locName(dest)+' · low supply delays arrival one month. Morale −5.','deployment');continue;
+      }
       u.loc=dest;delete u.transit;
       if(dest.includes('.')){const i=+dest.split('.')[1];if(ownRegion(i)){S.regions[i].unrest=clamp(S.regions[i].unrest-9);S.regions[i].app=clamp(S.regions[i].app-4);}else u.loc='base';}
       executiveLog('Formation arrived',u.q+' '+catalog[u.id][0]+' formation(s) now stationed at '+locName(u.loc)+'.','deployment',ids.includes(dest)?[dest]:[]);
@@ -48,6 +52,7 @@ function buy(id, build = false) {
 function deploy(i, l) {
   let u = S.units[i];
   if (!u || u.id === 24 || u.transit || l === u.loc || (l.includes('.')&&!ownRegion(+l.split('.')[1]))) return toast('Choose a different station.');
+  if(S.s.supply<2&&!unlocked())return toast('Insufficient supply to deploy.');
   if (!spend(2)) return;
   if (u.patrol != null) {
     S.blocks = S.blocks.filter((v) => v !== u.patrol);
@@ -70,6 +75,7 @@ function military() {
       Morale: s.morale + '%',
       Loyalty: s.loyalty + '%',
     }) +
+    (s.supply<15?'<p>Low supply · shipments may arrive one month late.</p>':'')+
     tabs('military', ['Fleet', 'Army', 'Navy', 'Air Force', 'Strategic', 'Wars']) +
     (tab === 'Wars'
       ? warsPanel()
