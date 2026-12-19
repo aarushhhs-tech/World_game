@@ -3,7 +3,7 @@
 // orders, spend money, advance the clock or choose political positions.
 const advisorLessons={
  lobby:[
-  {title:'Welcome to The World Game',text:'I’m Avery Shaw, your fictional advisor. Start as a senator to earn the presidency, or choose Direct presidency to govern immediately.',target:'#campaignLobby .lobbyActions',label:'Show game modes'},
+  {title:'Welcome to The World Game',text:'I’m Avery Shaw, your fictional advisor. Try Blackout for a quick crisis. Start as a senator to earn the presidency, or choose Direct presidency to govern immediately.',target:'#campaignLobby .lobbyActions',label:'Show game modes'},
   {title:'Keep your campaigns',text:'Continue campaign resumes your autosave. The archive stores three manual saves; Download backup makes a portable copy.',target:'#campaignLobby .lobbyArchive',label:'Show archive'}
  ],
  primary:[{title:'Win the nomination',text:'Three rounds award up to 300 fictional delegates. Your choices affect trust, party unity and endorsements. Secure 151 to reach the general election.',target:'.primary-panel',label:'Show delegate count'}],
@@ -87,6 +87,7 @@ let advisorRoot=null,advisorMount=null,advisorSignature='',advisorTarget=null,ad
 const advisorTransient={lobby:{step:0,mode:'minimized'},nomination:{step:0,mode:'open'}};
 function advisorSurface(){
  const lobby=document.getElementById('campaignLobby'),trail=document.getElementById('campaignTrail'),dialog=document.getElementById('modal');
+ if(lobby?.open&&lobby.classList?.contains('bo-running'))return null;
  if(lobby?.open)return {mount:lobby,stage:'lobby'};
  if(dialog?.open&&dialog.querySelector('#candidateName'))return {mount:dialog,stage:'nomination'};
  // Avoid placing a second layer above crises, news, save dialogs and cinematics.

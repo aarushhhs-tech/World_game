@@ -22,7 +22,7 @@ body>main{grid-column:2!important;grid-row:2!important;width:100%!important;max-
 body>style,body>script{display:none!important}
 #board{min-width:0;width:100%}#command{min-width:0}#order{flex:1 1 120px!important;min-width:80px!important}#send{flex-shrink:0;white-space:nowrap}
 @media(max-width:950px){html body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--header) minmax(0,1fr) calc(64px + env(safe-area-inset-bottom))!important}body>main{grid-column:1!important}body>nav{grid-row:3!important}}
-</style><link rel="stylesheet" href="frontline.css?v=21"></head>
+</style><link rel="stylesheet" href="frontline.css?v=21"><link rel="stylesheet" href="blackout.css?v=23"></head>
   <body>
     <header>
       <div class="brand">
@@ -126,9 +126,9 @@ body>style,body>script{display:none!important}
     <script src="command.js?v=21"></script>
     <script src="executive.js?v=21"></script>
     <script src="events.js?v=21"></script>
-    <script src="situations.js?v=21"></script>
+    <script src="situations.js?v=23"></script>
     <script src="politics.js?v=21"></script>
-    <script src="ui.js?v=21"></script>
+    <script src="ui.js?v=23"></script>
     <script src="art.js?v=21"></script>
     <script src="systems.js?v=21"></script>
     <script src="world.js?v=21"></script>
@@ -137,13 +137,13 @@ body>style,body>script{display:none!important}
     <script src="council.js?v=21"></script>
     <script src="life.js?v=21"></script>
     <script src="cinematics.js?v=21"></script>
-    <script src="control.js?v=21"></script>
+    <script src="control.js?v=23"></script>
     <script src="visuals.js?v=21"></script>
-    <script src="governance.js?v=21"></script>
+    <script src="governance.js?v=23"></script>
     <script src="career.js?v=21"></script>
     <script src="mandate.js?v=21"></script>
     <script src="frontline.js?v=22"></script>
-    <script src="actions.js?v=21"></script>
+    <script src="actions.js?v=23"></script>
     <script src="sandbox.js?v=21"></script>
     <script src="handbook.js?v=21"></script>
     <script>
@@ -152,9 +152,10 @@ body>style,body>script{display:none!important}
   <script>
 (()=>{const b=document.createElement('button');b.type='button';b.textContent='World news';b.onclick=()=>{const d=document.createElement('dialog');d.style.cssText='background:#101d2c;color:white;padding:24px;max-width:520px;border:1px solid #edc074';d.innerHTML='<h2>Real-world news</h2><p>External news sources. These reports do not automatically alter your fictional campaign.</p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://www.reuters.com/world/">Reuters World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://apnews.com/world-news">Associated Press World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://news.un.org/en/">United Nations News</a></p><button>Close</button>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()};b.id="externalNews";document.querySelector('header').append(b)})();
 </script>
-<script src="lobby.js?v=21"></script>
-<script src="dispatch-art.js?v=21"></script>
+<script src="blackout.js?v=23"></script>
+<script src="lobby.js?v=23"></script>
+<script src="dispatch-art.js?v=23"></script>
 <script src="media-center.js?v=21"></script>
-<script src="advisor.js?v=21"></script>
+<script src="advisor.js?v=23"></script>
 </body>
 </html>

@@ -298,30 +298,47 @@ function overview() {
               .join(''))
   );
 }
+function priorityAction(){
+ if(S.crisis)return 'crisis';
+ if(S.dyn)return 'dynamic';
+ if(S.almanac?.alert!=null)return 'calendar';
+ if(S.events.length)return 'event';
+ if(S.summit>=0)return 'summit';
+ if(S.alert)return 'attack';
+ return '';
+}
+function deskNext(){
+ const recent=S.lastDecision?.month===S.m?S.lastDecision:null,war=S.wars.find(w=>w.p.includes(S.home));
+ const regionIndex=S.regions.reduce((best,r,i)=>ownRegion(i)&&r.problem&&(best<0||r.unrest>S.regions[best].unrest)?i:best,-1);
+ const idea=war?['conflict:'+war.p.join(':'),'Inspect the front',war.p.map(raw).join(' / ')+' · '+(war.fatigue||0)+'% exhaustion']:
+  pendingTreaties().length?['treaties','Review offers','You have an open negotiation.']:
+  regionIndex>=0?['region:'+S.home+':'+regionIndex,'Visit '+S.regions[regionIndex].n,S.regions[regionIndex].problem+' · '+round(S.regions[regionIndex].unrest)+' unrest']:
+  S.s.cash<50||ledger().net<0?['forecast','Compare tax rates','The treasury is under pressure.']:
+  S.almanac?.voteMonth===S.m?['phoneDesk','Call a leader','Build support for your next diplomatic move.']:
+  ['floor','Count the votes','Can you secure 51 votes for a bill?'];
+ const next=priorityAction();
+ return '<section class="agenda-now">'+(recent?'<small>DECISION FILED</small><b>'+esc(recent.label)+'</b><p>'+esc(recent.impact)+'</p>'+(recent.follow?'<p>'+esc(recent.follow)+'</p>':''):'')+
+  (next?btn(next,next==='event'?'Decide now · free action':next==='calendar'?'Answer urgent call':'Open urgent briefing','gold wide'):
+  '<small>ADVISOR / '+(unlocked()?'UNLIMITED':S.ap+' ORDERS LEFT')+'</small><p>'+esc(idea[2])+'</p>'+btn(idea[0],esc(idea[1]),'wide')+btn('calendar','Choose how far to advance →','gold wide'))+'</section>';
+}
 function briefBody() {
   let ev = events[S.events[0]],
     r = S.regions.filter((r) => r.problem).sort((a, b) => b.unrest - a.unrest)[0],
     w = S.wars[0],
     stock = S.shares.map((q, i) => [q.delta, i]).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]))[0],
     due = S.summit >= 0;
-  let title = due ? summitNames[S.summit] : ev ? ev[1] : 'Briefing complete',
+  let title = priorityAction()==='calendar'?'Urgent call':ev ? ev[1] : due ? summitNames[S.summit] : 'Plan your next move',
     img = due ? 3 : ev ? families[ev[0]][2] : 3,
-    action = due ? 'summit' : ev ? 'event' : 'turn';
+    action = priorityAction()||'calendar';
   let news =
-    S.m === 0
-      ? [
-          [1, 'Military', 'Naval drills intensify in the Pacific', 'intel:1'],
-          [2, 'Economy', 'Tech stocks rally on chip demand', 'economy:Markets'],
-          [3, 'Diplomacy', 'G20 leaders prepare for summit', 'summitInfo'],
-        ]
-      : [
+    [
           [
             w ? 1 : 3,
             w ? 'Conflict' : 'Diplomacy',
             w
               ? w.p.map(raw).join(' / ') + ' · Month ' + (w.age + 1)
               : 'Diplomats prepare for the next summit',
-            w ? 'military:Wars' : 'summitInfo',
+            w ? 'conflict:'+w.p.join(':') : 'summitInfo',
           ],
           [2, 'Economy', sectors[stock[1]] + ' shares ' + signed(stock[0]) + '%', 'economy:Markets'],
           r
@@ -329,7 +346,7 @@ function briefBody() {
             : [3, 'Domestic', 'Regional tensions ease', 'domestic'],
         ];
   return (
-    '<button class="hero" data-a="' +
+    (priorityAction()?'<button class="hero" data-a="' +
     action +
     '">' +
     photo(img) +
@@ -337,10 +354,10 @@ function briefBody() {
     (!ev && !due ? 'done' : '') +
     '">' +
     icon(ev || due ? 'alert' : 'check', 14) +
-    (due ? 'Summit live' : ev ? 'Decision required' : 'Resolved') +
+    (action==='summit' ? 'Summit live' : 'Decision required') +
     '</span><b>' +
     title +
-    '</b></button>' +
+    '</b></button>':'')+deskNext()+
     (govState().terms[0]?.end===S.m?btn('electionDesk','Election night · results','gold wide'):'') +
     '<div class="newshead"><h3>Intelligence feed</h3>' +
     btn('presBrief', 'Full briefing', 'link') +

@@ -30,8 +30,14 @@ function popup(title,body){screen=title;html=body}
 function toast(t){feedback=t}
 function panel(k,t){lastPanel=k+':'+t}
 function closeModal(){} function closePanel(){} function render(){save()}function introScenes(){}
-function showEvent(){}function summit(){}function crisisRoom(){}function stopAudio(){}
+function summit(){}function crisisRoom(){}function stopAudio(){}
 (async()=>{
+newGame('USA','',0,0,0,{seed:3});
+assert.equal(priorityAction(),'event');assert(briefBody().includes('Decide now'));
+act('event');assert(html.includes('Subsidize'));act('answer:0');
+assert.equal(S.lastDecision.month,0);assert.equal(S.m,0);
+assert(briefBody().includes('DECISION FILED'));assert(!briefBody().includes('data-a="turn"'));
+save();loadSave(JSON.stringify(S));assert(briefingPanel().includes('Subsidize'));
 newGame('USA','',0,0,0,{seed:72});S.events=[];S.crisis=null;S.dyn=null;S.summit=-1;
 for(const x of examples){
  const t=normalizeOrder(x.toLowerCase()),k=targetFor(t);

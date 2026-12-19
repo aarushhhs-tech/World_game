@@ -117,3 +117,11 @@ Select the war count on the map for field reports, front positions, and recent s
 Open Office to call leaders, model a tax rate, or bring a bill to a 100-seat simulated chamber. The cost of living panel tracks freight, housing and oil. Predictions are estimates. Commands that lack a modeled effect still require clarification or review.
 
 Run node frontline-test.cjs for calendar, war, legislation and command regressions. Run node buttons-test.cjs for static button route coverage. The route test does not exercise every DOM state.
+
+## Quick play · Blackout
+
+Play a 72-hour grid emergency from the main menu. Nine decisions, one political favor and a limited emergency reserve determine whether you restore the grid with public trust and order intact. The skyline lights up with the grid. The white marks on the meters show the targets. Replays rotate through six combinations of circumstances.
+
+The quick game uses a separate device save. Leaving for the main menu preserves your decisions. At the end, you can explicitly start a new US presidency with the result applied to approval, public order, cash and stability. This moves the active campaign to Previous campaign and replaces the previous backup. The regular JSON download covers your main campaign only.
+
+Run `node blackout-test.cjs` to exercise all six scenarios. The main campaign now prioritizes unresolved decisions and summarizes outcomes in the briefing.

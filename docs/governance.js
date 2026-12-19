@@ -266,9 +266,9 @@ function legacyPanel(){
     group(btn('documentary','View campaign documentary','gold'),btn('library','Full timeline'),btn('report','Export report'));
 }
 function briefingPanel(){
-  const g=govState(),decision=S.crisis||S.alert||S.dyn||S.events.length||S.summit>=0;
+  const g=govState();
   return '<div class="gov-hero"><div><small>OFFICE OF THE PRESIDENT</small><h2>Presidential briefing</h2><p>'+date()+' · '+esc(S.name)+'</p></div>'+icon('sun',38)+'</div>'+
-    caseNotice()+group(btn('floor','Legislative floor'),btn('calendar',almanac().alert!=null?'Urgent call':'Calendar'),btn('phoneDesk','Phone'),btn('outlook','Advisor forecast'),btn('fronts','Wars'))+(decision?btn('brief','Resolve urgent decision','gold wide'):btn('turn','Advance to next month','gold wide'))+
+    caseNotice()+deskNext()+group(btn('floor','Legislative floor'),btn('calendar',almanac().alert!=null?'Urgent call':'Calendar'),btn('phoneDesk','Phone'),btn('outlook','Advisor forecast'),btn('fronts','Wars'))+
     '<div class="gov-grid">'+briefEntries().map(([category,title,body,action])=>'<article class="brief-card"><small>'+esc(category)+'</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p>'+btn(action,'Open report','link')+'</article>').join('')+'</div>'+
     group(btn('newspaper','Read today’s newspaper'),btn('legacyDashboard','Presidential legacy'),btn('address','Address the nation'));
 }

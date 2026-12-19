@@ -54,6 +54,8 @@ function showEvent() {
   );
 }
 function answer(i) {
+  if(!S.events.length||![0,1].includes(i))return;
+  const before={...S.s};
   let id = S.events.shift(),
     [type, n, t, a, b] = events[id],
     f = families[type],
@@ -79,6 +81,8 @@ function answer(i) {
   if (id === 26 && i && S.s.loyalty < 30) S.ending = 'Assassinated';
   if (id === 27 && i && S.s.loyalty < 35) S.ending = 'Military coup';
   closeModal();
+  const impact=Object.fromEntries(Object.keys(e).map(k=>[k,round(S.s[k]-before[k])]).filter(([,v])=>v));
+  S.lastDecision={month:S.m,label:i?b:a,impact:effectText(impact),follow:S.pendingEvents[0]?.note||''};
   finish(n + ' · ' + (i ? b : a), [S.home], true);
 }
 const summitNames = [

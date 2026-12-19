@@ -7,13 +7,12 @@ function orbitalUnlocked() {
   }
 }
 function decorate() {
-  $('#mobileBrief').textContent = S.alert || S.crisis ? 'Alert' : 'Briefing';
+  $('#mobileBrief').textContent = priorityAction() ? 'Decision' : 'Briefing';
   $('#watch').innerHTML = icon('radio', 16) + ' Watch TV';
   $('#watch').classList.toggle('urgent', !!S.alert);
-  if (S.crisis || S.dyn || S.alert || S.summit >= 0) {
-    let a = S.crisis ? 'crisis' : S.alert ? 'attack' : S.summit >= 0 ? 'summit' : 'dynamic',
-      n = S.crisis || S.urgent || summitNames[S.summit] || S.dyn?.title;
-    if (a !== 'summit')
+  if (['crisis','dynamic','attack'].includes(priorityAction())) {
+    let a=priorityAction(), n=S.crisis||S.dyn?.title||S.urgent||'Security briefing';
+    if (a !== 'summit' && $('#brief .hero'))
       $('#brief .hero').outerHTML = btn(
         a,
         photo(S.crisis || S.alert ? 1 : 4) +

@@ -1,0 +1,85 @@
+#campaignLobby .lobbyWrap{max-width:1240px;grid-template-columns:1.06fr 1fr;gap:32px 6vw;align-content:center}
+#campaignLobby .lobbyHero h1{font-size:clamp(48px,6vw,91px)!important;max-width:11ch}
+#campaignLobby .lobbyHero:before{opacity:.1}
+#campaignLobby .lobbyArchive{grid-column:1/-1;padding:0 18px;border-radius:10px;box-shadow:none}
+#campaignLobby summary{cursor:pointer;color:#e6d6b8;padding:17px 0;font-size:14px}
+#campaignLobby summary:focus-visible{outline:2px solid #edc074}
+#campaignLobby .lobbyArchive[open]{padding-bottom:18px}
+#campaignLobby .bo-feature,#campaignLobby .bo-page{background:#0b1726;border:1px solid #40546b;border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 24px 65px #01040a70}
+#campaignLobby .bo-city{display:block;width:100%;height:100%;max-width:none}
+.bo-banner{height:clamp(155px,24vh,255px);overflow:hidden}
+.bo-intro{padding:20px clamp(16px,2.2vw,32px) 26px}
+#campaignLobby .bo-intro h2{font-size:clamp(34px,4vw,56px);text-transform:uppercase;letter-spacing:-.04em;color:#fff2d9;margin:6px 0}
+#campaignLobby .bo-intro p,#campaignLobby .bo-story{font:17px/1.5 Inter,sans-serif;color:#d4e0ee;margin:0 0 18px}
+.bo-intro button{min-height:48px;margin-right:8px;margin-bottom:4px}
+.bo-source,.bo-top small,.bo-update small{font-size:11px;letter-spacing:.13em;color:#ffc885;text-transform:uppercase}
+.bo-safe{display:block;margin-top:10px;font-size:11px;color:#9ab3c9}
+#campaignLobby.bo-running{padding:clamp(8px,2vh,22px) 12px;background:radial-gradient(ellipse at 50% 0,#233e59,#070e19 78%);overflow:auto}
+#campaignLobby .bo-page{max-width:950px;margin:auto;color:#f1f6fd}
+.bo-top{display:flex;align-items:center;justify-content:space-between;padding:9px 20px;gap:6px}
+.bo-top strong{letter-spacing:.25em;font-size:14px}
+.bo-top button{font-size:12px;min-height:38px}
+.bo-art{height:clamp(98px,19vh,200px);overflow:hidden}
+.bo-track,.bo-stats{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.bo-track i{height:5px;background:#293c50}
+.bo-track .bo-past{background:#66d7bf}.bo-track .bo-now{background:#f6c783}
+.bo-stats{grid-template-columns:repeat(4,minmax(0,1fr));background:#101f30;gap:0;border-bottom:1px solid #263b51}
+.bo-stat{padding:14px 12%;border-right:1px solid #233549;min-width:0}
+.bo-stat small{display:block;color:#a9c1d9;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+.bo-stat strong{font-size:23px}
+.bo-stat span{margin-left:6px;font-size:12px}
+.bo-fill{position:relative;background:#2a3b51;height:4px;margin-top:7px}
+.bo-fill i{display:block;height:100%;background:#f5b06c}
+.bo-fill i.good{background:#6fdfc8}
+.bo-fill b{position:absolute;top:-2px;width:2px;height:8px;background:white}
+.bo-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:30px;padding:clamp(18px,3vw,32px);align-items:start}
+#campaignLobby .bo-brief h2{font-size:clamp(23px,2.6vw,34px);line-height:1.12;letter-spacing:-.04em;margin:10px 0 14px;color:#fff1d5}
+.bo-update{border-left:3px solid #82ccbe;padding:9px 14px;background:#112c38;margin-bottom:18px;font-size:13px;line-height:1.45}
+#campaignLobby .bo-update p{margin:4px 0;color:#e3f6fb}
+.bo-update b{color:#f8cb8b}
+#campaignLobby .bo-task{color:#a9bed3;font-size:13px;line-height:1.5;margin:8px 0}
+.bo-picks{display:grid;gap:10px;min-width:0}
+#campaignLobby .bo-picks button{display:block;white-space:normal;text-align:left;min-height:48px;width:100%;padding:13px 15px;border-radius:9px}
+#campaignLobby .bo-choice{background:#142639;border:1px solid #344d64;color:#f0f5fa}
+#campaignLobby .bo-choice:not(:disabled):hover{background:#1f374e;border-color:#ffce8c}
+#campaignLobby .bo-favor{border:1px dashed #97764c;color:#ffd392;background:#29252a}
+.bo-choice strong{display:flex;justify-content:space-between;align-items:center;font-size:15px;line-height:1.35;gap:6px}
+.bo-choice small{font-size:10px;letter-spacing:.1em}
+.bo-effects{display:flex;gap:4px 13px;flex-wrap:wrap;font-size:12px;margin-top:7px}
+.bo-up{color:#80e2ca}.bo-down{color:#ff9d8e}
+.bo-notes{border-top:1px solid #29425c;padding:0 26px;font-size:13px}
+#campaignLobby .bo-notes p{margin:3px 0 14px}
+@media(prefers-reduced-motion:no-preference){
+ .bo-road{animation:bo-drive 8s linear infinite}
+ .bo-brief,.bo-picks{animation:bo-intro .23s ease-out}
+}
+@keyframes bo-drive{to{stroke-dashoffset:-414}}
+@keyframes bo-intro{from{opacity:.4;translate:0 5px}}
+@media(max-width:900px){
+ #campaignLobby .lobbyWrap{grid-template-columns:1fr;gap:16px}
+ #campaignLobby .bo-feature{display:grid;grid-template-columns:1fr 1.4fr}
+ .bo-banner{height:100%}
+}
+@media(max-width:700px){
+ #campaignLobby.bo-running{padding:0 0 env(safe-area-inset-bottom)}
+ #campaignLobby .bo-page{border:none;border-radius:0}
+ #campaignLobby .bo-feature{display:block}
+ .bo-banner{height:118px}
+ .bo-art{height:90px}
+ .bo-top{padding:5px 10px}.bo-top strong{letter-spacing:.05em;font-size:12px}.bo-top small{letter-spacing:0;font-size:10px}
+ .bo-grid{grid-template-columns:1fr;gap:12px;padding:16px}
+ .bo-stat{padding:10px 7px}.bo-stat strong{font-size:17px}.bo-stat small{font-size:10px;letter-spacing:0}.bo-stat span{font-size:10px;margin-left:3px}
+ #campaignLobby .bo-story{font-size:15px;margin-bottom:5px}
+ #campaignLobby .bo-task{font-size:12px}
+ #campaignLobby .bo-brief h2{margin:6px 0}
+ .bo-update{margin-bottom:10px;padding:6px 10px}
+ #campaignLobby .bo-picks button{padding:11px}
+ .bo-picks{gap:7px}.bo-effects{font-size:11px;gap:4px 9px}
+ #campaignLobby .lobbyHero h1{font-size:clamp(35px,10.8vw,58px)!important;margin-top:12px}
+}
+.agenda-now{display:grid;gap:8px;padding:14px;background:linear-gradient(118deg,#162c3e,#102131);border:1px solid #34576b;border-radius:10px;margin-bottom:14px}
+.agenda-now small{color:#85dfcc;letter-spacing:.09em;font-size:11px}
+.agenda-now b{font-size:15px;line-height:1.4}
+.agenda-now p{margin:0;color:#c8d9e6;font-size:13px;line-height:1.5}
+.agenda-now button{white-space:normal;min-height:42px;width:100%;margin:0}
+#campaignLobby.bo-running #gameAdvisor{display:none!important}

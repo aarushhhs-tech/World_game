@@ -442,6 +442,7 @@ document.addEventListener('submit', (e) => {
   else issue($('#order').value);
 });
 document.addEventListener('keydown', (e) => {
+  if(document.querySelector('#campaignLobby[open]'))return;
   if (e.key === 'F8') {
     e.preventDefault();
     return debugPanel();
