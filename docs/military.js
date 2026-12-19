@@ -43,7 +43,8 @@ function canBuy(id, build = false) {
 }
 function buy(id, build = false) {
   let cost = catalog[id][1];
-  if (canBuy(id, build) || !spend(build ? round(cost * 0.8) : cost)) return;
+  if(canBuy(id,build))return toast(canBuy(id,build));
+  if (!spend(build ? round(cost * 0.8) : cost)) return;
   (build ? S.queue : S.units).push(unit(id));
   if (id === 24) change({ rep: -8, loyalty: 4 });
   marketMove(3, 3);
@@ -66,7 +67,7 @@ function deploy(i, l) {
 function military() {
   let s = S.s;
   return (
-    group(btn('room:war', 'War room'), btn('security', 'Cyber'), btn('science', 'Research')) +
+    group(btn('fronts','Conflict tracker','gold'),btn('room:war', 'War room'), btn('security', 'Cyber'), btn('science', 'Research')) +
     cards({
       Strength: s.strength,
       Upkeep: money(upkeep()),

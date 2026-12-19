@@ -3,7 +3,7 @@
 // orders, spend money, advance the clock or choose political positions.
 const advisorLessons={
  lobby:[
-  {title:'Welcome to Sovereign',text:'I’m Avery Shaw, your fictional advisor. Start as a senator to earn the presidency, or choose Direct presidency to govern immediately.',target:'#campaignLobby .lobbyActions',label:'Show game modes'},
+  {title:'Welcome to The World Game',text:'I’m Avery Shaw, your fictional advisor. Start as a senator to earn the presidency, or choose Direct presidency to govern immediately.',target:'#campaignLobby .lobbyActions',label:'Show game modes'},
   {title:'Keep your campaigns',text:'Continue campaign resumes your autosave. The archive stores three manual saves; Download backup makes a portable copy.',target:'#campaignLobby .lobbyArchive',label:'Show archive'}
  ],
  primary:[{title:'Win the nomination',text:'Three rounds award up to 300 fictional delegates. Your choices affect trust, party unity and endorsements. Secure 151 to reach the general election.',target:'.primary-panel',label:'Show delegate count'}],
@@ -40,7 +40,7 @@ const advisorLessons={
   {title:'Meet the world',text:'Diplomacy lets you inspect international relations, negotiate agreements and respond to external events. Decisions affect other governments as well as your country.',go:'diplomacy',target:'#sheet',label:'Open diplomacy'},
   {title:'Govern at home',text:'Domestic policy affects public approval, unrest and stability. Government institutions, elections and lawful constraints matter in realistic mode; sandbox gives you a different ruleset.',go:'domestic',target:'#sheet',label:'Open domestic affairs'},
   {title:'Listen to your government',text:'The Cabinet and briefing offer reports from advisers. Visit More for the government, exchange, media center and other departments. If you won an election, check Campaign promises in the briefing.',go:'cabinet',target:'#sheet',label:'Open cabinet'},
-  {title:'Advance the month',text:'Advance time processes budgets, troop movement, events and other consequences. Normal campaigns have a limited number of orders per month. You decide when time moves; the advisor never advances it.',go:'world',target:'#next',label:'Show time control'},
+  {title:'Advance the month',text:'Advance time opens a calendar. Take short steps for calls or choose Next month. Monthly settlement processes budgets, troop movement, events and other consequences. Normal campaigns have a limited number of orders per month. You decide when time moves; the advisor never advances it.',go:'world',target:'#next',label:'Show time control'},
   {title:'Save and keep playing',text:'Your campaign autosaves locally. Main menu has manual slots and downloadable backups. Export a backup before clearing browser data. I’ll still be here when you need advice.',go:'world',target:'#mainMenu',label:'Show main menu'}
  ]
 };

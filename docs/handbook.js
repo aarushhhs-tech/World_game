@@ -1,9 +1,10 @@
 (()=> {
 const groups={
+'Daily life':['What happens if I abolish income tax?','Show legislative floor','Show calendar','Next hour','Next day','Next week','Show phone','Show advisor forecast','Show Oval Office','Show wars','Show war room','Show treaty desk','Show activity log'],
 'Government':['Become a dictator','Cancel elections','Restore democracy','Rewrite constitution','Emergency powers','Censor media','Meet finance minister','Fire defense minister','Press conference','Address the nation'],
-'Diplomacy':['Declare war on India','Invade China','Conquer Canada','Form an alliance with Japan','Sanction Russia','Negotiate peace with France','Trade deal with Mexico','Send aid to Canada','Call the leader of India','Visit Japan','Sell Texas to Mexico'],
+'Diplomacy':['Declare war on India','Invade China','Conquer Canada','Form an alliance with Japan','Sanction Russia','Negotiate peace with France','Trade deal with Mexico','Send aid to Canada','Call the leader of India','Visit Japan','Sell Texas to Mexico for $2 trillion'],
 'Military':['Show military','Buy fighter jets','Build tanks','Recruit infantry','Deploy army','Mobilize navy','Show air force'],
-'Economy':['Lower taxes','Raise taxes','Regulate stock market','Nationalize banks','Show economy','Show treasury','Show resources'],
+'Economy':['Show cost of living','Lower taxes','Raise taxes','Regulate stock market','Nationalize banks','Show economy','Show treasury','Show resources'],
 'Campaign':['Show presidential briefing','Show legacy','Show stock exchange','Show sovereign wealth fund','Show government','Show election results','Show world affairs','Read newspaper','Show domestic crises','Pause time','Resume time','Speed up time','Next month','Save game','Open settings','Show world map','Switch to sandbox mode','Enable god mode','Switch to realistic mode'],
 'Other':['Declare a national holiday','Watch news','Intel report','Show research','Open sandbox','Build a space agency']
 };

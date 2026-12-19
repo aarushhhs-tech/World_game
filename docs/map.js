@@ -85,6 +85,7 @@ function initMap() {
 function paint() {
   colors();
   $('#mapTools').innerHTML =
+    btn('fronts','<span class="tw-dot"></span>'+S.wars.length+(S.wars.length===1?' war':' wars'),'tw-wars')+
     '<label class="layer">' +
     icon('layers', 18) +
     '<select id="layer" aria-label="Map overlay">' +
@@ -309,9 +310,18 @@ function drawMap() {
     let [a, b] = w.p,
       p = geo(a),
       q = geo(b);
-    arc(p, q, '#ff7975', '4 4', 2.5);
+    const route=arc(p,q,'#ff7975','5 5',2.5);
+    if(route&&!reduced()){
+      const progress=clamp(.5+w.score/250,.1,.9);
+      for(const side of [0,1])lines+='<g pointer-events="none"><animateMotion path="'+route+'" dur="'+(side?4.4:3.7)+'s" repeatCount="indefinite" keyPoints="'+side+';'+progress+'" keyTimes="0;1" calcMode="linear" rotate="auto"/><path fill="'+(side?'#ff8275':'#ffe4a7')+'" stroke="#142033" d="M8 0L-5 -5L-2 0L-5 5Z"/></g>';
+    }
+    const center=[(p[0]+q[0])/2,(p[1]+q[1])/2];
+    if(layer===5||w.p.includes(S.home)){
+      const [cx,cy]=point(center);
+      textAt(a+' / '+b+'  '+(w.score===0?'EVEN':(w.score>0?a:b)+' +'+Math.abs(w.score)),cx,cy-22,11,'',true);
+    }
     marker(
-      [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2],
+      center,
       'bolt',
       '#ff776b',
       'conflict:' + a + ':' + b,

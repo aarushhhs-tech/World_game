@@ -64,7 +64,7 @@ function classifyInitiative(text) {
   return ['Infrastructure','Education','Health','Energy','Industry','Science','Social policy','Environment','Commerce','Culture','Governance'][[/road|transit|bridge|infrastructure|rail|airport|port|housing/,/education|school|universit|scholarship/,/health|hospital|clinic|medical/,/energy|solar|power grid|renewable/,/industry|factory|manufactur|steel/,/research|space|technology|science|innovation/,/welfare|poverty|pension|childcare|social/,/climate|environment|conservation|water/,/business|commerce|economic|bank|market|trade/,/culture|sports|museum|holiday|festival/].findIndex(re=>re.test(t))]||'Governance';
 }
 function localExecutiveClause(text) {
-  const t=text.toLowerCase().trim(), amount=orderAmount(t), foreign=exactCountry(t);
+  const t=text.toLowerCase().trim().replace(/\bairforce\b/g,'air force').replace(/\b(?:troops?|soldiers?|infantry)\b/g,'troops').replace(/\b(?:naval|fleet|ships?)\b/g,'navy').replace(/\b(?:planes?|jets?)\b/g,'air force'), amount=orderAmount(t), foreign=exactCountry(t);
   const advanced=governanceClause(t,amount);if(advanced)return advanced;
   const selling=/^(?:i want to |please )?(?:sell|cede|transfer(?: ownership of)?|give)\b/.test(t);
   const buying=/^(?:i want to |please )?(?:buy|purchase|acquire)\b/.test(t);
@@ -102,10 +102,13 @@ function localExecutiveClause(text) {
   }
   if(foreign && /^(?:send|provide|give|donate)\b.*\b(?:aid|relief|assistance)\b/.test(t)) return {kind:'aid',country:foreign,amount:amount??12};
   if(foreign && /^(?:sign|negotiate|establish|create|offer|make)\b.*\b(?:trade deal|trade agreement|trade pact|free trade)\b/.test(t)) return {kind:'trade',country:foreign};
-  if(foreign && /^(?:deploy|send|station|dispatch|recall|move)\b/.test(t) && /\b(army|troops|navy|air force|formations)\b/.test(t)) {
+  if((foreign||/\b(?:home|base)\b/.test(t)) && /^(?:deploy|send|station|dispatch|recall|move|mobilize)\b/.test(t) && /\b(army|troops|navy|air force|formations)\b/.test(t)) {
     const branch=/navy/.test(t)?1:/air force/.test(t)?2:0;
-    const q=t.match(/\b(\d+)\s+(?:formations|units|troops)\b/);
-    return {kind:'deployment',branch,country:/\brecall\b/.test(t)?'base':foreign,count:q?Number(q[1]):1};
+    if([/\b(?:army|troops)\b/,/\bnavy\b/,/\bair force\b/].filter(x=>x.test(t)).length>1)return {error:'Specify one branch per deployment.'};
+    if(/\brecall\b/.test(t)&&foreign)return {error:'Select the stationed formation in Military to recall it from a specific country.'};
+    const q=t.match(/\b([\d,]+)\b/g);
+    if(q?.length>1||/\b(?:all|half|entire|two|three|four|five|six|seven|eight|nine|ten)\b/.test(t))return {error:'Use one numeric formation count, for example “Send 2 army formations to Canada”.'};
+    return {kind:'deployment',branch,country:foreign||'base',count:q?Number(q[0].replaceAll(',','')):1};
   }
   if(/^(?:please )?(?:create|establish|found|launch|start|fund|invest in|build|introduce|enact|implement|develop|reform)\b/.test(t)
       && !/\b(?:war|invasion|nuclear|bomb|weapon|military strike|secret police|purge)\b/.test(t)){
@@ -384,13 +387,13 @@ function downloadCampaign(){
     S.rng=rngState;
     const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob),a=document.createElement('a');
-    a.href=url;a.download='sovereign-'+S.home.toLowerCase()+'-'+S.m+'.json';
+    a.href=url;a.download='the-world-game-'+S.home.toLowerCase()+'-'+S.m+'.json';
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     toast('Campaign backup downloaded.');
   }catch{toast('Download unavailable; export a save code instead.');}
 }
 async function importCampaignFile(file){
-  if(!file||file.size>4e6)return toast('Choose a Sovereign JSON save under 4 MB.');
+  if(!file||file.size>4e6)return toast('Choose a World Game or Sovereign JSON save under 4 MB.');
   try{
     const previous=S,data=await file.text();
     if(restore(data)){try{localStorage.setItem('sov.previous',JSON.stringify(previous));}catch{}undo=[];past=[];toast('Campaign restored from file.');}

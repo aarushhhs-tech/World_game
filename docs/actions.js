@@ -1,9 +1,9 @@
 'use strict';
 // Declarative button dispatcher shared by map, panels and the language parser.
-function chooseStation(i = null, k = '') {
+function chooseStation(i = null, k = '', branchId = null) {
   let units = S.units
     .map((u, j) => [j, catalog[u.id][0] + ' · ' + locName(u.loc)])
-    .filter(([j]) => S.units[j].id !== 24 && !S.units[j].transit);
+    .filter(([j]) => S.units[j].id !== 24 && !S.units[j].transit && (branchId===null||S.units[j].b===branchId));
   let locations = [
     ['base', 'Home base'],
     ...S.regions.map((r, j) => [S.home + '.' + j, r.n]).filter((_,j)=>ownRegion(j)),
@@ -34,6 +34,7 @@ function act(token) {
   if(careerGuardAction(a))return toast('Executive powers are locked until inauguration.');
   if(a==='careerAgenda')return popup('Election mandate & campaign promises',careerAgenda(),'full');
   if(a==='promise'){const p=S.career?.promises?.[i];if(p)return previewExecutive({source:'Election mandate',operations:[{kind:'policy',key:p.key,value:p.target}]},p.title+' campaign pledge');return;}
+  if(dispatchWorld(a,k,b))return;
   if(mandateAction(a,k,b))return;
   if(handleGovernance(a,k,b,i,j))return;
   if(a==='commandHandbook'){closePanel();document.getElementById('guideToggle')?.click();return;}
@@ -173,7 +174,7 @@ function act(token) {
         '<p>New exercises in the western Pacific have raised tensions. Our Atlantic fleet remains at normal readiness.</p>' +
         group(btn('country:CHN', 'Contact China'), btn('military:Fleet', 'Inspect fleet')),
     );
-  if (a === 'conflict') return panel('military', 'Wars');
+
   if (a === 'bloc') {
     layer = 1;
     hoverBloc = -1;
@@ -207,7 +208,7 @@ function act(token) {
         ),
     );
   if (a === 'turn') {
-    firstRun = false;
+    firstRun = false;closeModal();
     return advance();
   }
   if (a === 'event') {
@@ -273,9 +274,9 @@ function act(token) {
     closeModal();
     return diplomacy(k, a === 'war' ? 7 : j, a === 'war');
   }
-  if (a === 'battle') return battle(k, j);
+  if (a === 'battle') {closeModal();return battle(k,j);}
   if (a === 'mediate' || a === 'profit') {
-    let w = conflict(k, b);
+    closeModal();let w = conflict(k, b);
     if (!w || !spend(a === 'profit' ? 0 : 8, a === 'profit' ? 'arms' : '')) return;
     if (a === 'profit') {
       change({ cash: 12, rep: -6, supply: -8 });

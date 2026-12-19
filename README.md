@@ -1,4 +1,4 @@
-# Sovereign
+# The World Game
 
 A single-player fictional presidential strategy game in vanilla JavaScript. No npm packages, account, or model key are required for local play. Geographic borders are simplified, and the inclusion of any territory is a gameplay choice. Leaders, alignments, political conditions, city seats, economic estimates, and military strengths are simulated.
 
@@ -107,3 +107,13 @@ Run `node advisor-test.cjs` to check state, navigation and dialog lifecycle.
 Try “Sell Texas to Mexico for $2 trillion” and authorize the proposal. Resolve mandatory decisions and advance a month. Open More → Treaty desk or the briefing to respond. The buyer may counter, refuse or borrow. You can accept, revise, seek financing, add a resident charter or withdraw. Three months of inaction on a counteroffer ends negotiations. The remaining reviews happen on subsequent months. “Accept their offer”, “make it $500 billion”, “protect residents” and “request financing” target the only active case, otherwise the desk opens for selection. This is a fictional procedure and simplified credit model. Old pending offers retain their original single-review rules.
 
 Under-review proposals can be funded by sector through the Executive ledger. “Fund it $8 billion” opens the latest program for confirmation. Cabinet shortlists, oversight hearings, fictional foreign elections, and supply delays run in the existing campaign. In realistic mode an impeachment conviction hands the ongoing government to the vice president. Use the map expand control for a viewport-filling map, and the same control or Escape to return. Run `node mandate-test.cjs` for the new branch tests.
+
+## The World Game · Calendar and fronts
+
+Use Advance time to take an hour, day, week, or advance to the next month. Short steps stop for calls and at month boundaries. During monthly leaps staff handle routine calls. Budgets, elections, and deployments still settle by month. Space advances to the next month. The former Sovereign storage key stays in use for existing campaigns.
+
+Select the war count on the map for field reports, front positions, and recent settlements. Hold preserves supply, Press consumes supply to gain ground, and Regroup trades momentum for recovery. At 65% exhaustion, approval falls. Each complete week is processed once regardless of the calendar controls used. These are fictional strategic abstractions.
+
+Open Office to call leaders, model a tax rate, or bring a bill to a 100-seat simulated chamber. The cost of living panel tracks freight, housing and oil. Predictions are estimates. Commands that lack a modeled effect still require clarification or review.
+
+Run node frontline-test.cjs for calendar, war, legislation and command regressions. Run node buttons-test.cjs for static button route coverage. The route test does not exercise every DOM state.

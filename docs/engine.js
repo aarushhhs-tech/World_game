@@ -313,7 +313,9 @@ function reason(c = 0, key = '') {
       ? 'Intel incoming'
       : unlocked()
         ? ''
-        : S.s.cash < c
+        : S.ap<=0&&!String(key).startsWith('response')
+          ? 'No orders remaining. Advance to next month.'
+          : S.s.cash < c
             ? 'Insufficient treasury'
             : key && S.used.includes(key)
               ? 'Already issued this month'
@@ -452,7 +454,14 @@ function month() {
   if (S.dyn) return dynamicEvent();
   if (S.events.length) return showEvent();
   if (S.summit >= 0) return summit();
+  if(S.almanac?.alert!=null)return calendarDesk();
   checkpoint(true);
+  const z=almanac();
+  for(let h=(Math.floor(z.hour/168)+1)*168;h<=daysInOfficeMonth()*24;h+=168){
+    z.hour=Math.min(h,daysInOfficeMonth()*24-1);
+    for(const w of S.wars)frontWeek(w);
+  }
+  z.hour=8;
   const s = S.s;
   S.m++;
   S.ap = 6;
@@ -460,7 +469,7 @@ function month() {
   S.flashes = [];
   S.suggest = [];
   S.last = '';
-  financeMonth();
+  financeMonth();costsMonth();
   milMonth();
   foreignMonth();
   unrestMonth();

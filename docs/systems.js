@@ -186,7 +186,7 @@ function validateSave(a) {
   }
   for(const [key,owner] of Object.entries(a.threads?.territoryOwners||{})){const [k,i]=key.split(':');ok(ids.includes(k)&&atlas[k].a[+i]&&ids.includes(owner));}
   validateGovernance(a);
-  validateCareer(a);validateMandate(a);
+  validateCareer(a);validateMandate(a);validateAlmanac(a);
   if(a.calendarStart!=null)ok(Number.isInteger(a.calendarStart)&&a.calendarStart>=2029&&a.calendarStart<=2201);
   scan(a);
 }
@@ -325,7 +325,7 @@ function download(n, data, type = 'text/plain') {
 }
 function report() {
   download(
-    'Sovereign-report.json',
+    'The-World-Game-report.json',
     JSON.stringify(
       {
         country: S.name,
@@ -374,7 +374,7 @@ function scoreCard() {
       )
       .join('') +
     '</svg>';
-  download('Sovereign-card.svg', card, 'image/svg+xml');
+  download('The-World-Game-card.svg', card, 'image/svg+xml');
 }
 function trends() {
   return (

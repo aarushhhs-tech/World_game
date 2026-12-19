@@ -13,6 +13,9 @@
   function entryKey(x){return x.m+':'+hash(x.t);}
   function reactions(x){
     const t=x.t.toLowerCase(),s=S.s,partner=x.ks?.find(k=>k!==S.home);
+    if(/ passed | failed /.test(t)&&/\d+–\d+/.test(t))return [['@FloorWatch','#RollCall '+x.t],['@CivicForum','After the vote, congressional support stands at '+round(S.parliament)+'%. Approval is '+round(s.approval)+'%.']];
+    const front=S.wars.find(w=>w.p.every(k=>x.ks?.includes(k)));
+    if(front)return [['@FrontDesk','#ConflictWatch '+front.p.map(raw).join(' / ')+' · '+(front.reports?.[0]||'First reports arriving')],['@ReliefWire','Month '+(front.age+1)+' of fighting. '+(front.p.includes(S.home)?'Exhaustion has reached '+(front.fatigue||0)+'%.':'International observers call for talks.')]];
     const offer=executiveState().offers.findLast(o=>o.stage&&t.startsWith(treatyName(o).toLowerCase()+' · '));
     if(offer)return [['@LocalDesk',treatyName(offer)+' · '+offer.stage+'. '+offer.reason],['@AssemblyWatch',offer.votes?'The roll call came to '+offer.votes+' in favor.':'The legislature has yet to vote. '+(offer.protections?'A resident charter is attached.':'What happens to residents?')],['@FiscalNotes',money(offer.operation.amount)+(offer.status==='Ratified'?' has changed hands.':' has not changed hands.')]];
     if(/treaty|territor|transfer|ratif|border/.test(t))return [['@CivicObserver','Any change to borders needs public scrutiny. Congress should explain the terms.'],['@OpenMarkets','Every agreement has an opportunity cost. The treasury now stands at '+money(s.cash)+'.'],['@GlobalDesk',partner?'Watching relations with '+raw(partner)+' after the simulated agreement.':'The implications for local communities need to be heard.']];
@@ -40,7 +43,7 @@
     if(tab==='news'){
       const outlets=el('div','',d,'media-outlets');for(const [brand,klass,lens,url] of campaignOutlets){const link=el('a',brand,outlets,'outlet-mark outlet-'+klass);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.title='Open real-world reporting, outside the simulation';}
       const topStory=recent[0];if(topStory){const hero=el('article','',d,'newsLead');el('small','LEAD STORY · '+date(topStory.m),hero);el('h2',topStory.t,hero);const x=e.ledger.find(x=>x.m===topStory.m&&topStory.t.startsWith(x.title));el('p',x?x.detail:'The campaign intelligence desk is following developments. See the activity log for the underlying event.',hero);button(hero,'Watch simulated TV',()=>{d.close();tv()});}
-      for(const x of recent.slice(1)){const a=el('article','',d);el('small','Sovereign News Desk / '+date(x.m),a);el('h3',x.t,a);const action=e.ledger.find(y=>y.m===x.m&&x.t.startsWith(y.title));if(action)el('p',action.detail,a);}
+      for(const x of recent.slice(1)){const a=el('article','',d);el('small','World Game News Desk / '+date(x.m),a);el('h3',x.t,a);const action=e.ledger.find(y=>y.m===x.m&&x.t.startsWith(y.title));if(action)el('p',action.detail,a);}
       return;
     }
     el('h3','PULSE — fictional social network',d);el('p','Opinions are generated from campaign events and the simulated national indicators. Likes and your posts stay with this save.',d);

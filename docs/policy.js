@@ -225,7 +225,7 @@ function tradeStock(i, j) {
 function economy() {
   let l = ledger();
   return (
-    group(btn('exchange','National exchange','gold'),btn('fundDesk','Sovereign fund'),btn('resources', 'Resources'), btn('science', 'Research'), btn('fortune', 'My Fortune')) +
+    group(btn('livingCosts','Cost of living'),btn('forecast','Tax forecast'),btn('exchange','National exchange','gold'),btn('fundDesk','Sovereign fund'),btn('resources', 'Resources'), btn('science', 'Research'), btn('fortune', 'My Fortune')) +
     tabs('economy', ['Budget', 'Markets', 'States']) +
     (tab === 'Markets'
       ? '<p>Buy 10% stakes for dividends. Regulation reduces volatility. A bubble above 35 risks a crash.</p>' +

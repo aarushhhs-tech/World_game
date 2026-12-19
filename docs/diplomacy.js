@@ -25,6 +25,9 @@ function peace(w) {
     );
   for (let r of S.regions) if (w.p.includes(r.occupied)) r.occupied = '';
   const e=executiveState();for(const [key,o] of Object.entries(e.occupations))if(w.p.includes(o.owner)&&w.p.includes(key.split(':')[0]))delete e.occupations[key];
+  const outcome=Math.abs(w.score)>=90?raw(w.p[w.score>0?0:1])+' prevailed':'Negotiated settlement';
+  almanac().wars.unshift(date()+' · '+w.p.map(raw).join(' / ')+' · '+outcome+' · '+w.age+' months');
+  almanac().wars.length=Math.min(100,almanac().wars.length);
   S.wars.splice(S.wars.indexOf(w), 1);
   notice(w.p.map(raw).join(' and ') + ' sign a settlement', w.p, true);
 }
@@ -147,7 +150,9 @@ function battle(k, i) {
   let w = conflict(S.home, k),
     s = S.s,
     a = S.world[k];
-  if (!w || battleReason(k, i) || !spend([9, 4, 7, 8, 5, 1, 4][i], 'battle' + k)) return;
+  if(!w)return toast('This war has ended.');
+  const blocked=battleReason(k,i);if(blocked)return toast(blocked);
+  if (!spend([9, 4, 7, 8, 5, 1, 4][i], 'battle' + k)) return;
   let dir = w.p[0] === S.home ? 1 : -1;
   if (i >= 5) {
     if (i === 5 && w.age < 2 && w.score * dir < 10) return finish(raw(k) + ' refuses an early truce.');
@@ -179,6 +184,7 @@ function battle(k, i) {
   if (!win && i === 0) damageRegion(S.home, dice(S.regions.length), 6);
   let delta = win ? 12 + dice(17) : -9 - dice(9);
   w.score = clamp(w.score + dir * delta,-110,110);
+  fieldReport(w,tactics[i]+' · '+signed(delta));
   recordOccupation(w);
   available.forEach((u) => {
     u.hp = clamp(u.hp - (win ? 4 : 14), 5, 100);
@@ -190,15 +196,16 @@ function battle(k, i) {
   if (i === 1) w.cover = true;
   finish(tactics[i] + ' · ' + raw(k) + ' · ' + signed(delta) + ' front progress', [k, S.home], true);
 }
-function warsPanel() {
+function warsPanel(wars=S.wars) {
   return (
-    S.wars
+    wars
       .map((w) => {
         let [a, b] = w.p,
           k = w.p.find((x) => x !== S.home),
           own = w.p.includes(S.home);
         return (
           '<article>' +
+          (wars===S.wars?btn('conflict:'+a+':'+b,'View front · '+(w.reports?.length||0)+' reports'):'')+
           chip(a) +
           ' vs ' +
           chip(b) +
@@ -284,6 +291,7 @@ function foreignMonth() {
     }
   for (let w of [...S.wars]) {
     w.age++;
+    const oldScore=w.score;
     let [a, b] = w.p,
       own = w.p.includes(h),
       k = a === h ? b : a,
@@ -292,6 +300,7 @@ function foreignMonth() {
       let pressure = sum(S.world[k].force) / (s.strength + 1);
       w.score = clamp(w.score + dir * (w.cover ? 6 : int(clamp(3 - 6 * pressure - dice(6), -25, 2))),-110,110);
       recordOccupation(w);
+      fieldReport(w,'Monthly change '+signed((w.score-oldScore)*dir)+' · '+(w.cover?'Defensive cover':'Enemy pressure'));
       w.cover = false;
       change({ supply: -3, cash: -4, approval: -1 });
       marketMove(3, 5);
@@ -308,6 +317,7 @@ function foreignMonth() {
       }
     } else {
       w.score += int(12 * Math.sign(sum(S.world[a].force) - sum(S.world[b].force))) + dice(23) - 11;
+      fieldReport(w,raw(w.p[w.score>oldScore?0:1])+' · monthly advantage '+Math.abs(w.score-oldScore));
       if (Math.abs(w.score) > 90 || w.age > 12) peace(w);
     }
   }

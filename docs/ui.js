@@ -377,12 +377,12 @@ function render() {
     ib('help', 'help', 'How to play') +
     ib('sound', sound ? 'sound' : 'mute', sound ? 'Mute' : 'Enable sound') +
     ib('settings', 'settings', 'Game settings');
-  $('#next').setAttribute('aria-label','Advance time by one month');
+  $('#next').setAttribute('aria-label','Advance time · choose hour, day, week or month');
   $('#date').innerHTML =
     icon('calendar', 20) +
     '<span><b>' +
-    date() +
-    '</b><small>Turn ' +
+    gameTime() +
+    '</b><small>' + ((S.calendarStart||2030)+Math.floor(S.m/12)) + ' · Turn ' +
     Math.min(S.m + 1, S.term) +
     ' / ' +
     S.term +

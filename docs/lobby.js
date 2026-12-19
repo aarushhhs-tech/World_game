@@ -25,7 +25,7 @@
     clockSet(0);document.body.classList.add('lobby-open');menu.replaceChildren();
     const wrap=element('div','',menu,'lobbyWrap'), hero=element('div','',wrap,'lobbyHero');
     element('small','CONTEMPORARY REALISTIC FICTION',hero,'lobbyKicker');
-    element('h1','SOVEREIGN',hero);
+    element('h1','THE WORLD GAME',hero);
     element('p','History is yours to write.',hero,'lobbyTagline');
     element('p',careerLocked()?'Senator '+S.player.n+' · '+careerParty(S.career.party).name+' · '+candidateDate():S.name+' · '+date(S.m)+' · '+govs[S.gov],hero,'lobbyCurrent');
     const actions=element('div','',hero,'lobbyActions');

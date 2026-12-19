@@ -483,6 +483,12 @@ async function issue(text, context = '') {
   if(careerLocked())return toast('Campaign mode: win the election to unlock presidential commands.');
   if (!context) {
     text=text.replace(/^(?:could you |can you |please |i(?:'d| would) like to |i want to |let[’']s |order my (?:team|cabinet) to )+/i,'').replace(/[?.!]+$/,'').trim();
+    const route=dispatchOrder(text);
+    if(route){
+      $('#order').value='';
+      if(route.startsWith('?'))return orderQuestion(text,route.slice(1));
+      return act(route);
+    }
     if(mandateCommand(text)){$('#order').value='';return;}
     if (governanceCommand(text)) { const el=$('#order'); if(el)el.value=""; return; }
     if (/^(?:show|open|review|view) (?:the )?(?:executive ledger|orders ledger|initiatives|territorial treaties)$/i.test(text)) return executiveLedger();
@@ -551,7 +557,6 @@ async function issue(text, context = '') {
     return previewExecutive({operations:[{kind:'review',name:cleanLabel(text,100),category:classifyInitiative(text)}],source:'Local planner · needs clarification'},text);
   }
   if (direct) {
-    notice(r.newsHeadline, [S.home, ...(k ? [k] : [])]);
     act(direct);
     if (
       !$('#modal').open &&

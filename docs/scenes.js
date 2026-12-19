@@ -235,12 +235,12 @@ const channels = ['Fox News','CNN','BBC News','Al Jazeera','CNBC','Sky News'];
 let tvSegment=0;
 function scripts(segment=0) {
   const entry=S.log.slice(0,8)[segment%Math.max(1,Math.min(8,S.log.length))]||{t:'No new campaign developments',ks:[]};
-  const t=entry.t,a=S.s,w=S.wars[0],e=executiveState(),record=e.ledger.find(x=>x.m===entry.m&&t.startsWith(x.title)),partner=entry.ks?.find(k=>k!==S.home);
+  const t=entry.t,a=S.s,w=S.wars.find(x=>x.p.every(k=>entry.ks?.includes(k)))||S.wars[0],e=executiveState(),record=e.ledger.find(x=>x.m===entry.m&&t.startsWith(x.title)),partner=entry.ks?.find(k=>k!==S.home);
   const isEconomy=/market|economic|tax|growth|fund|price|sale|trade|budget|transfer/i.test(t);
-  const isConflict=/war|conflict|military|occupation|formation/i.test(t);
+  const isConflict=/war|conflict|military|occupation|formation|front progress|mobilization|hostilities|armistice/i.test(t);
   const detail=record?record.detail:'The simulated administration continues to monitor developments.';
   const lenses=[
-    isConflict?'Security desk: The cabinet faces questions about commitments, public order and diplomatic alternatives. National stability is '+a.stability+'%.':'Executive desk: The issue is whether the policy strengthens national institutions. Presidential support is '+a.approval+'%.',
+    isConflict?(w?w.p.map(raw).join(' / ')+' · '+w.terrain+'. '+(w.reports?.[0]||'Initial reports are coming in.')+' National stability is '+a.stability+'%.':'The cabinet faces questions about commitments and diplomatic alternatives.'):'Executive desk: The issue is whether the policy strengthens national institutions. Presidential support is '+a.approval+'%.',
     'Accountability desk: '+(record?'The order has been recorded in the public campaign ledger.':'Officials have not issued a detailed order report.')+' Legislative support is '+S.parliament+'% and media trust is '+a.trust+'%.',
     'World briefing: '+(partner?'The fictional government of '+raw(partner)+' is part of the development.':'The story concerns the simulated domestic administration.')+' International reputation is '+a.rep+'.',
     'Global affairs: '+(isConflict?'The report focuses on affected communities, negotiations and civilian protection.':'Observers are examining cross-border and community impacts.')+' Simulated displacement stands at '+S.refugees.toLocaleString()+'.',

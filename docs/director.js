@@ -189,6 +189,7 @@ function analysisText() {
   );
 }
 async function advance() {
+  if(S.almanac?.alert!=null){clockSet(0);return calendarDesk();}
   if (busy || S.ending) return;
   if (S.crisis || S.dyn || S.events.length || S.summit >= 0) return month();
   busy = true;

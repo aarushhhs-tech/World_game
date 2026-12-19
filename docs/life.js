@@ -312,7 +312,7 @@ function office() {
   let p = S.player,
     level = S.s.power > 76 ? 2 : p.assets.includes(8) || S.s.wealth > 80 ? 1 : 0;
   let title = ['Presidential office', 'State palace', 'Golden hall'][level],
-    hour = new Date().getHours(),
+    hour = Math.floor(almanac().hour%24),
     night = hour < 7 || hour > 18;
   let room =
     rect(0, 0, 800, 410, level ? '#502f2a' : '#21374a') +
@@ -379,7 +379,7 @@ function office() {
       'office',
     ) +
       group(
-        btn('presBrief','Presidential briefing','gold'),btn('address','Address the nation'),btn('newspaper','Read newspaper'),btn('legacyDashboard','Legacy & ambitions'),
+        btn('floor','Legislative floor'),btn('phoneDesk','Phone'),btn('outlook','Advisor forecast'),btn('calendar','Daily schedule','gold'),btn('fronts','Conflict tracker'),btn('presBrief','Presidential briefing'),btn('address','Address the nation'),btn('newspaper','Read newspaper'),btn('legacyDashboard','Legacy & ambitions'),
         btn('people', 'President & family'),
         btn('room:cabinet', 'Cabinet room'),
         btn('room:war', 'War room'),
