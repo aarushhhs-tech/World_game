@@ -412,6 +412,7 @@ function render() {
   paint();
   if (S.ending) legacy();
   else decorate();
+  if(typeof advisorQueue==='function')advisorQueue();
 }
 function setup(preset=0) {
   let select = (id, t, opts) => '<label>' + t + '<select id="' + id + '">' + opts + '</select></label>';

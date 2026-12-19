@@ -34,7 +34,7 @@
     button(actions,'Direct presidency',quickStart);
     button(actions,'Custom world / sandbox',()=>customStart(0));
     button(actions,'Settings',()=>{leave();settings();});
-    button(actions,'Tutorial',()=>{leave();const b=document.querySelector('header button[data-tutorial]');if(b)b.click();else help();});
+    button(actions,'Tutorial / advisor',()=>{if(typeof advisorOpen==='function')advisorOpen(true);else{leave();help();}});
     const archive=element('section','',wrap,'lobbyArchive');
     element('h2','Campaign archive',archive);
     element('p','Autosaved on this device. Download a backup to keep it anywhere.',archive);
@@ -55,6 +55,7 @@
     const grid=element('div','',gallery,'scenarioGrid');
     for(const [preset,title,desc,theme] of campaignScenarioCards){const card=element('article','',grid,'scenarioCard '+theme);element('h3',title,card);element('p',desc,card);button(card,'Configure campaign',()=>customStart(preset));}
     if(!menu.open)menu.showModal();
+    if(typeof advisorQueue==='function')advisorQueue();
   }
   menu.addEventListener('cancel',e=>{e.preventDefault();leave()});
   const b=document.createElement('button');b.type='button';b.id='mainMenu';b.textContent='Main menu';b.onclick=()=>{save();openLobby()};document.querySelector('header').insertBefore(b,document.getElementById('commandFocus'));

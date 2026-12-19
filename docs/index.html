@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="style.css?v=15" />
     <link rel="stylesheet" href="cinema.css?v=15" />
     <link rel="stylesheet" href="career.css?v=1" />
+    <link rel="stylesheet" href="advisor.css?v=1" />
   <style id="layout-repair-v3">
 html body{width:100%;max-width:none;grid-template-columns:var(--nav) minmax(0,1fr)!important;grid-template-rows:var(--header) minmax(0,1fr)!important}
 body>header{grid-column:1/-1!important;grid-row:1!important;min-width:0}
@@ -126,7 +127,7 @@ body>style,body>script{display:none!important}
     <script src="events.js"></script>
     <script src="situations.js"></script>
     <script src="politics.js?v=15"></script>
-    <script src="ui.js?v=16"></script>
+    <script src="ui.js?v=17"></script>
     <script src="art.js"></script>
     <script src="systems.js?v=16"></script>
     <script src="world.js"></script>
@@ -138,18 +139,19 @@ body>style,body>script{display:none!important}
     <script src="control.js?v=15"></script>
     <script src="visuals.js"></script>
     <script src="governance.js?v=1"></script>
-    <script src="career.js?v=1"></script>
-    <script src="actions.js?v=16"></script>
+    <script src="career.js?v=2"></script>
+    <script src="actions.js?v=17"></script>
     <script src="sandbox.js?v=14"></script>
-    <script src="handbook.js?v=15"></script>
+    <script src="handbook.js?v=16"></script>
     <script>
     (()=>{const b=document.getElementById('commandFocus');let simple=false;function update(){document.body.classList.toggle('command-first',simple);b.textContent=simple?'Command focus on':'Command focus';b.setAttribute('aria-pressed',String(simple));try{localStorage.setItem('sovereignCommandFocus',simple?'on':'off')}catch{}}b.onclick=()=>{simple=!simple;update()};update()})();
     </script>
   <script>
 (()=>{const b=document.createElement('button');b.type='button';b.textContent='World news';b.onclick=()=>{const d=document.createElement('dialog');d.style.cssText='background:#101d2c;color:white;padding:24px;max-width:520px;border:1px solid #edc074';d.innerHTML='<h2>Real-world news</h2><p>External news sources. These reports do not automatically alter your fictional campaign.</p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://www.reuters.com/world/">Reuters World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://apnews.com/world-news">Associated Press World</a></p><p><a target="_blank" rel="noopener noreferrer" style="color:#edc074" href="https://news.un.org/en/">United Nations News</a></p><button>Close</button>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()};b.id="externalNews";document.querySelector('header').append(b)})();
 </script>
-<script src="lobby.js?v=16"></script>
+<script src="lobby.js?v=17"></script>
 <script src="dispatch-art.js"></script>
 <script src="media-center.js?v=16"></script>
+<script src="advisor.js?v=1"></script>
 </body>
 </html>

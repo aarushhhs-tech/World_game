@@ -92,3 +92,13 @@ The election uses the 538 electoral votes and 270 majority threshold from the [N
 The media center includes 12 original text-based channel marks for real news organization names, clearly marked fictional simulated coverage, separate links to real news sources, a campaign Pulse feed, and a dated officeholder reference for selected major nations from the [UN Protocol and Liaison Service list of 20 October 2026](https://www.un.org/dgacm/en/content/protocol/hshgnfa). Other nations and future leadership transitions use fictional officeholders. All generated opinions, broadcasts, decisions, simulations and outcomes are invented; no real journalist's statements or factual future events are represented. Nobody is endorsed or affiliated.
 
 The election interface has a separate responsive campaign headquarters, accessible state selection, color-coded schematic map, campaign finance and action counters, platform designer, media and results panels. Campaign state persists in the same save system as the world simulator. Run `node career-test.cjs` for nomination, electoral votes, campaign funds, phase restrictions, election loss and victory, inauguration, old sandbox, and save/resume tests.
+
+### Interactive game advisor
+Avery Shaw is a fictional guide available from the main menu, nomination,
+campaign trail, election night, and the president's world map. The bubble
+provides step-by-step lessons, highlights controls, and offers safe navigation
+shortcuts and a current-state briefing. It never executes gameplay orders.
+Minimize, skip, reopen or restart the guide at any time; per-career-stage
+lesson progress is stored in the campaign save. The responsive design keeps
+the bubble nonmodal, with independent scrolling on small screens.
+Run `node advisor-test.cjs` to check state, navigation and dialog lifecycle.

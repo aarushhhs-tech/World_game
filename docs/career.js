@@ -289,6 +289,7 @@ function showCareer(){
  (c.phase==='candidate'?'<div class="career-stats">'+[['Campaign fund',candidateCash(c.cash)],['Actions left',c.actions+'/3'],['Projected EV',poll.ev+'/538'],['Poll estimate',poll.vote+'%']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><nav class="career-nav" aria-label="Campaign departments">'+[['hq','Headquarters'],['platform','Platform & ticket'],['news','Media center'],['pulse','Pulse']].map(([k,n])=>cbtn('tab:'+k,n,c.tab===k?'active':'')).join('')+'</nav><main class="career-body">'+(c.tab==='platform'?careerPlatform(c):c.tab==='news'?careerNews(c,poll):c.tab==='pulse'?careerPulse(c):careerHQ(c,poll))+'</main>':'<main class="career-body">'+careerElectionPanel(c,poll)+'</main>')+
  '<footer class="career-footer">FICTIONAL SIMULATION · Election and media data generated in game · <span>Real-world reference: National Archives 2024/2028 allocation</span></footer></div>';
  if(!d.open)d.showModal();
+ if(typeof advisorQueue==='function')advisorQueue();
 }
 function careerUI(cmd){
  const c=S.career,[a,b]=cmd.split(':');let err='';

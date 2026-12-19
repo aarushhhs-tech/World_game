@@ -20,6 +20,6 @@ const steps=[['Welcome, President','You govern a country in a continuing simulat
 let step=0;function show(){tutorial.innerHTML='<small>Presidential orientation · '+(step+1)+' / '+steps.length+'</small><h2>'+steps[step][0]+'</h2><p>'+steps[step][1]+'</p><button id="tutorialBack">Back</button> <button id="tutorialNext">'+(step===steps.length-1?'Begin governing':'Next')+'</button> <button id="tutorialSkip">Skip</button>';tutorial.querySelector('#tutorialBack').disabled=step===0;tutorial.querySelector('#tutorialBack').onclick=()=>{step--;show()};tutorial.querySelector('#tutorialNext').onclick=()=>{if(step===steps.length-1)finish();else{step++;show()}};tutorial.querySelector('#tutorialSkip').onclick=finish;}
 function finish(){tutorial.close();try{localStorage.setItem('sovereignOrientation','1')}catch{}}
 function start(){step=0;show();if(!tutorial.open)tutorial.showModal()}
-const help=document.createElement('button');help.type='button';help.textContent='Tutorial';help.id='tutorialButton';help.dataset.tutorial='1';help.onclick=start;document.querySelector('header').append(help);
-try{if(!localStorage.getItem('sovereignOrientation'))start()}catch{start()}
+const help=document.createElement('button');help.type='button';help.textContent='Tutorial';help.id='tutorialButton';help.dataset.tutorial='1';help.onclick=()=>{if(typeof advisorOpen==='function')advisorOpen(true);else start()};document.querySelector('header').append(help);
+// The contextual advisor replaces automatically blocking the first launch. The old handbook remains available.
 })();

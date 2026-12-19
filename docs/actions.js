@@ -101,7 +101,7 @@ function act(token) {
     cutscene('Inauguration', 'Sworn in as president of ' + S.name, 3);
     return;
   }
-  if (a === 'help') return help();
+  if (a === 'help') return typeof advisorOpen==='function'?advisorOpen(true):help();
   if (a === 'settings') return settings();
   if (a === 'sound') {
     sound = !sound;

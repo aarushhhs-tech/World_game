@@ -1,0 +1,58 @@
+/* Nonmodal, original guided advisor. Never blocks the entire game board. */
+#gameAdvisor{position:fixed;z-index:120;right:max(16px,env(safe-area-inset-right));bottom:max(96px,calc(76px + env(safe-area-inset-bottom)));width:max-content;max-width:calc(100vw - 28px);color:#edf3fa;pointer-events:none;font-family:Inter,Arial,sans-serif;text-align:left}
+#campaignTrail #gameAdvisor,#campaignLobby #gameAdvisor,#modal #gameAdvisor{bottom:max(14px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right))}
+#gameAdvisor.advisor-over-sheet{right:auto;left:calc(var(--nav,72px) + 14px)}
+#gameAdvisor>*{pointer-events:auto}
+#gameAdvisor button{cursor:pointer;font:inherit;min-height:38px;white-space:normal;line-height:1.25}
+#gameAdvisor button:focus-visible{outline:2px solid #f6d292;outline-offset:2px}
+#gameAdvisor .advisor-launch{display:flex;align-items:center;gap:9px;padding:10px 13px;border:1px solid #b69a68;border-radius:25px;background:#182c40;color:#f0d79b;box-shadow:0 7px 24px #0008;font-size:.8rem;font-weight:700;min-height:44px}
+.advisor-launch-dot{width:10px;height:10px;border-radius:50%;background:#87ddc2;box-shadow:0 0 0 3px #87ddc222}
+#gameAdvisor .advisor-launch small{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#182c40;background:#e5c282;font-weight:700}
+#gameAdvisor .advisor-bubble{width:min(340px,calc(100vw - 28px));border:1px solid #b79d6c;border-radius:15px;background:linear-gradient(145deg,#20364b,#101e30 68%);box-shadow:0 10px 45px #000a;overflow:hidden;animation:advisor-in .22s ease-out;max-height:min(440px,60dvh);display:flex;flex-direction:column}
+#gameAdvisor .advisor-header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#102335;border-bottom:1px solid #526078;flex-shrink:0;min-width:0}
+#gameAdvisor .advisor-avatar{width:43px;height:43px;border:1px solid #c2a575;border-radius:50%;background:#2c455a;overflow:hidden;display:flex;flex-shrink:0;align-items:center;justify-content:center}
+#gameAdvisor .advisor-avatar svg{width:100%;height:auto;min-height:100%;object-fit:cover}
+#gameAdvisor .advisor-header>div{flex:1;min-width:0}
+#gameAdvisor .advisor-header b{display:block;font-size:.94rem;color:#f4e3c0;font-weight:700}
+#gameAdvisor .advisor-header small{display:block;color:#adbed1;font-size:.69rem;margin-top:3px}
+#gameAdvisor .advisor-header button{width:36px;height:36px;border-radius:50%;background:#233a50;color:#e8ecf3;border:1px solid #52657a;font-size:1.3rem;min-height:36px;flex-shrink:0}
+#gameAdvisor .advisor-message{overflow:auto;padding:12px;overscroll-behavior:contain}
+#gameAdvisor .advisor-kicker{font-size:.65rem;color:#e9c489;letter-spacing:.09em;font-weight:700}
+#gameAdvisor .advisor-progress{height:3px;border-radius:5px;margin:7px 0 10px;background:#344a60;overflow:hidden}
+#gameAdvisor .advisor-progress span{display:block;height:100%;background:#e7c17e;transition:width .2s ease}
+#gameAdvisor h3{font-family:Inter,Arial,sans-serif;font-size:1.07rem;font-weight:700;line-height:1.25;margin:5px 0 6px;color:#f4f0e8}
+#gameAdvisor p{font-size:.82rem;line-height:1.48;color:#cad7e7;margin:5px 0 10px;overflow-wrap:anywhere}
+#gameAdvisor .advisor-done{font-size:.72rem;color:#8be3c1;margin:5px 0}
+#gameAdvisor .advisor-show{background:#223b52;border:1px solid #9d8b66;color:#f3d593;border-radius:7px;display:block;width:100%;font-size:.77rem;font-weight:700;padding:8px;min-height:40px}
+#gameAdvisor .advisor-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:9px}
+#gameAdvisor .advisor-actions button{min-height:38px;padding:6px 10px;font-size:.75rem;flex:1}
+#gameAdvisor .advisor-actions button.advisor-skip{flex:0 1 auto;color:#bec9da;background:transparent;border:0}
+#gameAdvisor .advisor-actions button:disabled{opacity:.45}
+.advisor-highlight{outline:2px solid #f6cc7e!important;outline-offset:3px!important;scroll-margin-block:110px;box-shadow:0 0 0 4px #edc07425!important}
+#gameAdvisor:not([data-expanded=""]) .advisor-launch{display:none}
+@keyframes advisor-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:950px){
+ #gameAdvisor,#gameAdvisor.advisor-over-sheet{left:auto;right:max(8px,env(safe-area-inset-right));bottom:calc(132px + env(safe-area-inset-bottom))}
+ #campaignTrail #gameAdvisor,#campaignLobby #gameAdvisor,#modal #gameAdvisor{bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right))}
+ #gameAdvisor .advisor-bubble{width:min(310px,calc(100vw - 18px));max-height:min(380px,47dvh)}
+ #gameAdvisor .advisor-message{padding:10px}
+ #gameAdvisor .advisor-header{padding:7px 10px}
+ #gameAdvisor p{font-size:.79rem}
+ #gameAdvisor .advisor-actions button,#gameAdvisor .advisor-show{min-height:44px}
+ #gameAdvisor .advisor-header button{width:44px;height:44px;min-height:44px}
+}
+@media(max-height:500px){#gameAdvisor .advisor-bubble{max-height:47dvh}#gameAdvisor .advisor-avatar{width:29px;height:29px}#gameAdvisor .advisor-header{padding:4px 10px}}
+@media(prefers-reduced-motion:reduce){#gameAdvisor .advisor-bubble{animation:none}#gameAdvisor .advisor-progress span{transition:none}}
+
+#gameAdvisor .advisor-brief-link{display:block;width:100%;min-height:38px;padding:5px;color:#c5d7e8;background:transparent;border:0;text-align:center;font-size:.73rem;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:950px){#gameAdvisor .advisor-brief-link{min-height:44px}}
+
+/* Reserve room at the bottom of scrollable surfaces while the bubble is open.
+   This keeps the last action accessible without dismissing the guide. */
+#modal:has(>#gameAdvisor:not([data-expanded=""]))>.body{padding-bottom: min(440px,60dvh)!important}
+@media(max-width:950px){
+ #campaignTrail:has(>#gameAdvisor:not([data-expanded=""]))>.career-shell{padding-bottom:calc(min(380px,47dvh) + 24px)}
+ #campaignLobby:has(>#gameAdvisor:not([data-expanded=""]))>.lobbyWrap{padding-bottom:calc(min(380px,47dvh) + 24px)}
+ body:has(>#gameAdvisor:not([data-expanded=""])) #sheet:not([hidden])>.body{padding-bottom:calc(min(380px,47dvh) + 24px)!important}
+ #modal:has(>#gameAdvisor:not([data-expanded=""]))>.body{padding-bottom:calc(min(380px,47dvh) + 24px)!important}
+}
