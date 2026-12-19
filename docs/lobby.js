@@ -11,8 +11,8 @@
     newGame('USA','',0,0,0);
     firstRun=false;closePanel(false);render();leave();
   }
-  function customStart(){
-    custom=S;menu.close();setup();
+  function customStart(preset=0){
+    custom=S;menu.close();setup(preset);
   }
   modal.addEventListener('close',()=>{if(custom){const previous=custom;custom=null;if(S===previous)openLobby();else reveal();}});
   function openLobby(){
@@ -29,7 +29,7 @@
     const actions=element('div','',hero,'lobbyActions');
     button(actions,'Start new game',quickStart,'gold');
     button(actions,'Continue campaign',leave);
-    button(actions,'Custom campaign',customStart);
+    button(actions,'Custom campaign',()=>customStart(0));
     button(actions,'Settings',()=>{leave();settings();});
     button(actions,'Tutorial',()=>{leave();const b=document.querySelector('header button[data-tutorial]');if(b)b.click();else help();});
     const archive=element('section','',wrap,'lobbyArchive');
@@ -47,6 +47,10 @@
     const backups=element('div','',archive,'lobbyActions');
     button(backups,'Download backup',downloadCampaign);
     button(backups,'Import / export',()=>{leave();saveDialog()});
+    const gallery=element('section','',wrap,'scenarioGallery');
+    element('h2','Choose a starting scenario',gallery);
+    const grid=element('div','',gallery,'scenarioGrid');
+    for(const [preset,title,desc,theme] of campaignScenarioCards){const card=element('article','',grid,'scenarioCard '+theme);element('h3',title,card);element('p',desc,card);button(card,'Configure campaign',()=>customStart(preset));}
     if(!menu.open)menu.showModal();
   }
   menu.addEventListener('cancel',e=>{e.preventDefault();leave()});

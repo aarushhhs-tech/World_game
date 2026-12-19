@@ -118,7 +118,7 @@ function pressQuestion() {
 function domestic() {
   let s = S.s;
   return (
-    group(btn('assembly', 'Congress'), btn('people', 'Factions'), btn('media', 'Press')) +
+    group(btn('governance','Government & elections','gold'),btn('civicCrises','Crisis center'),btn('assembly', 'Congress'), btn('people', 'Factions'), btn('media', 'Press')) +
     tabs('domestic', ['Regions', 'Policy', 'Power', 'Elections']) +
     (tab === 'Policy'
       ? policyFields(['health', 'education', 'police', 'media', 'migration']) +
@@ -159,7 +159,7 @@ function domestic() {
             group(
               btn('campaign', 'Campaign $8B', '', reason(8, 'campaign')),
               btn('debate', 'Debate', '', reason(0, 'debate')),
-              btn('meet:press', 'Press conference'),
+              btn('meet:press', 'Press conference'),btn('electionDesk','Election desk'),
             ) +
             '<p>Win regions representing half the population to secure another term. Each region weighs local approval, the national mood, campaign performance and your opponent.</p>'
           : '<p>Unrest rises in neglected regions. At 55 expect riots, at 70 secession attempts and at 85 civil war. Bring unrest below 26.</p>' +

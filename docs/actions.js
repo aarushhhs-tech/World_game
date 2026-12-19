@@ -26,6 +26,8 @@ function act(token) {
     j = Number(b),
     s = S.s,
     h = S.home;
+  if(handleGovernance(a,k,b,i,j))return;
+  if(a==='commandHandbook'){closePanel();document.getElementById('guideToggle')?.click();return;}
   if(a==='executiveConfirm')return commitExecutive();
   if(a==='executiveLedger')return executiveLedger();
   if(a==='sandboxPanel')return sandboxPanel();

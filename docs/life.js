@@ -379,6 +379,7 @@ function office() {
       'office',
     ) +
       group(
+        btn('presBrief','Presidential briefing','gold'),btn('address','Address the nation'),btn('newspaper','Read newspaper'),btn('legacyDashboard','Legacy & ambitions'),
         btn('people', 'President & family'),
         btn('room:cabinet', 'Cabinet room'),
         btn('room:war', 'War room'),
@@ -408,7 +409,7 @@ function libraryPanel() {
     '</div><input type="range" aria-label="Decision timeline" min="0" max="' +
     Math.max(0, S.decisions.length - 1) +
     '" value="0">' +
-    group(btn('rewind', 'Alternate history'), btn('card', 'Score card'), btn('report', 'Reports')) +
+    group(btn('legacyDashboard','Legacy dashboard','gold'),btn('documentary','Documentary'),btn('rewind', 'Alternate history'), btn('card', 'Score card'), btn('report', 'Reports')) +
     label('Treaty album') +
     (S.photos.map(([m, k, t]) => hall(k, 5) + '<p>' + date(m) + ' · ' + esc(t) + '</p>').join('') ||
       'Sign a treaty to add a photograph.') +

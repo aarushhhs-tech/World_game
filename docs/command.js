@@ -478,6 +478,7 @@ async function issue(text, context = '') {
   text = text.trim().slice(0, 600);
   if (!text || busy || S.ending) return;
   if (!context) {
+    if (governanceCommand(text)) { const el=$('#order'); if(el)el.value=""; return; }
     if (/^(?:show|open|review|view) (?:the )?(?:executive ledger|orders ledger|initiatives|territorial treaties)$/i.test(text)) return executiveLedger();
     const plan = localExecutivePlan(text);
     if (plan) return previewExecutive(plan,text);

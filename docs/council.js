@@ -16,6 +16,10 @@ function hub() {
     group(
       btn('setup', 'New game'),
       btn('office', 'Office'),
+      btn('presBrief','Presidential briefing'),
+      btn('legacyDashboard','Legacy & ambitions'),
+      btn('newspaper','Newspaper'),
+      btn('address','Address the nation'),
       btn('executiveLedger','Executive ledger'),
       btn('sandboxPanel','Campaign rules'),
       btn('fortune', 'My Fortune'),
@@ -26,7 +30,16 @@ function hub() {
     ) +
     label('Administration') +
     group(
+      btn('governance', 'Government & elections'),
       btn('assembly', 'Legislature & courts'),
+      btn('domestic','Regional politics'),
+      btn('civicCrises','Crisis center'),
+      btn('exchange','National exchange'),
+      btn('fundDesk','Sovereign wealth fund'),
+      btn('worldAffairs','World affairs'),
+      btn('diplomacy','Diplomacy'),
+      btn('intel','Intelligence'),
+      btn('overview','World overview'),
       btn('people', 'People & factions'),
       btn('mediaCenter', 'Media / Pulse'),
       btn('realNews','External news'),
@@ -38,6 +51,7 @@ function hub() {
     ) +
     label('Game') +
     group(
+      btn('commandHandbook','Command handbook'),
       btn('help', 'Help'),
       btn('settings', 'Settings'),
       btn('save', 'Save & rewind'),

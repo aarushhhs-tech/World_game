@@ -185,6 +185,7 @@ function validateSave(a) {
     for(const o of e.initiatives)ok(typeof o.name==='string'&&executiveCategories.includes(o.category)&&Number.isFinite(o.budget)&&Number.isInteger(o.remaining));
   }
   for(const [key,owner] of Object.entries(a.threads?.territoryOwners||{})){const [k,i]=key.split(':');ok(ids.includes(k)&&atlas[k].a[+i]&&ids.includes(owner));}
+  validateGovernance(a);
   scan(a);
 }
 function checkpoint(turn = false) {
@@ -271,6 +272,7 @@ function profile() {
     trait: +$('#trait').value,
     seed: +$('#seed').value >>> 0,
     term: +$('#term').value,
+    goal: $('#startGoal')?.value || "free",
   };
 }
 function slots() {
@@ -307,23 +309,7 @@ function archives() {
         .join(''),
   );
 }
-function score() {
-  let s = S.s;
-  return int(
-    clamp(
-      s.approval * 0.22 +
-        s.stability * 0.17 +
-        s.rep * 0.12 +
-        s.order * 0.12 +
-        s.trust * 0.08 +
-        (100 - s.corrupt) * 0.11 +
-        (S.m / S.term) * 12 +
-        Math.min(6, S.medals.length),
-      0,
-      100,
-    ),
-  );
-}
+function score() { return legacyValue(); }
 function grade() {
   return ['F', 'D', 'C', 'B', 'A', 'S'][[35, 50, 65, 80, 90].filter((t) => score() >= t).length];
 }

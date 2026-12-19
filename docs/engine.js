@@ -210,6 +210,7 @@ function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profil
   initializeSystems(profile);
   executiveState();
   equip(mil);
+  initGovernance(profile);
   let pair = ['SDN', 'SDS', 'ETH'].filter((k) => k !== home).slice(0, 2);
   startWar(...pair);
   syncWorld();
@@ -459,6 +460,7 @@ function month() {
   agentMonth();
   historicalMonth();
   updateExecutiveMonth();
+  governanceMonth();
   syncWorld();
   snapshot();
   checkEnd();
@@ -466,14 +468,17 @@ function month() {
     if (S.decrees.includes(0)) {
       notice('Executive rule extended', [S.home]);
       award('Unbroken rule');
+      recordTerm('Executive rule extended',0);
     } else {
       S.voted = S.regions.map((r) =>
         round(clamp(0.55 * r.app + 0.32 * s.approval + 0.13 * (100 - s.rival) + dice(11) - 5 + S.poll)),
       );
       let voteShare=sum(S.regions.map((r,i)=>ownRegion(i)?r.share:0));
       let win = sum(S.voted.map((v, i) => ownRegion(i)?S.regions[i].share * (v >= 50 ? 1 : 0):0)) >= voteShare*0.5;
-      notice(win ? 'Re-elected for another term' : 'Election defeat · caretaker presidency continues', [S.home]);
+      notice(win ? 'Re-elected for another term' : 'Election defeat · results recorded', [S.home]);
       if (win) award('Second mandate');
+      const share=voteShare?sum(S.voted.map((v,i)=>ownRegion(i)?v*S.regions[i].share:0))/voteShare:0;
+      recordTerm(win?'Re-election':'Election defeat',share);
     }
     S.term = S.m + 48;
     S.poll = 0;
@@ -488,6 +493,7 @@ function month() {
   render();
   if (S.crisis) crisisRoom();
   else if (S.alert) attackRoom();
+  else if (govState().terms[0]?.end===S.m) popup('Election night · national results',electionPanel(),'full');
   else if (S.summit >= 0) summit();
   else if (S.dyn) dynamicEvent();
   else showEvent();
@@ -557,5 +563,6 @@ function loadSave(data) {
   S.ending = '';
   if (S.term <= S.m) S.term = S.m + 48;
   executiveState();
+  govState();
   rngState = S.rng;
 }

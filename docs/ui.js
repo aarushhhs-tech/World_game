@@ -2,6 +2,7 @@
 // Rendering is kept separate from policy mutations. A drawer preserves the map and command bar.
 const navItems = [
   ['world', 'globe', 'World Map'],
+  ['presBrief', 'sun', 'Briefing'],
   ['office', 'bank', 'Office'],
   ['economy', 'trend', 'Economy'],
   ['military', 'shield', 'Military'],
@@ -10,6 +11,7 @@ const navItems = [
   ['cabinet', 'case', 'Cabinet'],
   ['intel', 'eye', 'Intel'],
   ['overview', 'chart', 'Overview'],
+  ['legacyDashboard','star','Legacy'],
   ['hub', 'menu', 'More'],
   ['save', 'save', 'Save'],
 ];
@@ -339,8 +341,9 @@ function briefBody() {
     '</span><b>' +
     title +
     '</b></button>' +
+    (govState().terms[0]?.end===S.m?btn('electionDesk','Election night · results','gold wide'):'') +
     '<div class="newshead"><h3>Intelligence feed</h3>' +
-    btn('log', 'View all', 'link') +
+    btn('presBrief', 'Full briefing', 'link') +
     '</div>' +
     news
       .map(([im, c, t, a]) =>
@@ -374,6 +377,7 @@ function render() {
     ib('help', 'help', 'How to play') +
     ib('sound', sound ? 'sound' : 'mute', sound ? 'Mute' : 'Enable sound') +
     ib('settings', 'settings', 'Game settings');
+  $('#next').setAttribute('aria-label','Advance time by one month');
   $('#date').innerHTML =
     icon('calendar', 20) +
     '<span><b>' +
@@ -388,6 +392,7 @@ function render() {
       btn(k, icon(ic, 22) + '<span>' + n + '</span>', k === (view || 'world') ? 'active' : ''),
     )
     .join('');
+  $('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('mobile-primary',['world','presBrief','economy','military','hub'].includes(b.dataset.a)));
   $('#brief').innerHTML =
     '<div class="top">' +
     icon('sun', 22) +
@@ -408,13 +413,14 @@ function render() {
   if (S.ending) legacy();
   else decorate();
 }
-function setup() {
+function setup(preset=0) {
   let select = (id, t, opts) => '<label>' + t + '<select id="' + id + '">' + opts + '</select></label>';
   popup(
     'New game',
     group(btn('quick', 'Quick Start', 'gold'), btn('daily', 'Daily challenge')) +
       charFields() +
-      '<p>Customize your presidency. Your previous campaign is preserved as a recoverable local backup.</p>' +
+      select('startGoal','Presidential ambition',opt(campaignGoals.map(x=>[x[0],x[1]]),'free')) +
+      '<p>Customize your presidency. Your previous campaign is preserved as a recoverable local backup. Choose a scenario and ambition; you can change your ambition later.</p>' +
       select('home', 'Country or territory', countryOpts(S.home)) +
       '<label>Custom country name (optional)<input maxlength="35" id="rename" placeholder="Keep the geographic name"></label>' +
       select(
@@ -429,8 +435,8 @@ function setup() {
         'scenario',
         'Scenario',
         opt(
-          scenarios.slice(0, orbitalUnlocked() ? 9 : 8).map((v, i) => [i, v]),
-          0,
+          scenarios.map((v,i)=>[i,v]),
+          preset,
         ),
       ) +
       select(
@@ -438,7 +444,7 @@ function setup() {
         'Difficulty',
         opt(
           levels.map((v, i) => [i, v]),
-          0,
+          preset===11?2:0,
         ),
       ) +
       '<p>Sandbox grants unlimited funds and orders. Custom nations inherit the selected borders.</p>' +

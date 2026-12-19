@@ -2,7 +2,7 @@
 // Executive orders are data, not executable code. This is a deterministic game
 // planner; an optional model may propose the same bounded operations.
 let executiveDraft = null;
-const executiveKinds = ['policy','market','initiative','territory','aid','trade','deployment','review'];
+const executiveKinds = ['policy','market','initiative','territory','aid','trade','deployment','review','company','fund','ambition'];
 const executiveCategories = ['Infrastructure','Education','Health','Energy','Industry','Science','Social policy','Environment','Commerce','Culture','Governance'];
 function cleanLabel(value, max=100) {
   return String(value ?? '').replace(/[<>\u0000-\u001f]/g,' ').replace(/javascript:/gi,'').trim().slice(0,max);
@@ -66,6 +66,7 @@ function classifyInitiative(text) {
 }
 function localExecutiveClause(text) {
   const t=text.toLowerCase().trim(), amount=orderAmount(t), foreign=exactCountry(t);
+  const advanced=governanceClause(t,amount);if(advanced)return advanced;
   const selling=/^(?:i want to |please )?(?:sell|cede|transfer(?: ownership of)?|give)\b/.test(t);
   const buying=/^(?:i want to |please )?(?:buy|purchase|acquire)\b/.test(t);
   const returning=/^(?:please )?return\b/.test(t);
@@ -116,7 +117,7 @@ function localExecutiveClause(text) {
   return null;
 }
 function localExecutivePlan(text) {
-  const clauses=String(text).split(/\s*;\s*|\s+and then\s+|\s+then\s+|\s+and\s+(?=(?:set|raise|lower|increase|reduce|cut|fund|create|establish|sell|buy|regulate|nationalize|send|deploy)\b)/i).filter(Boolean);
+  const clauses=String(text).split(/\s*;\s*|\s+and then\s+|\s+then\s+|\s+and\s+(?=(?:set|raise|lower|increase|reduce|cut|fund|create|establish|sell|buy|regulate|nationalize|privatize|deposit|withdraw|invest|send|deploy)\b)/i).filter(Boolean);
   if(clauses.length>6)return {error:'Submit up to six connected actions per order.'};
   const operations=clauses.map(localExecutiveClause);
   if(operations.some(x=>x?.error))return {error:operations.find(x=>x?.error).error};
@@ -139,12 +140,17 @@ function cleanExecutiveOps(ops) {
       case 'aid': return {kind:o.kind,country:country(o.country),amount:number(o.amount,.1,100000)};
       case 'trade': return {kind:o.kind,country:country(o.country)};
       case 'deployment': if(![0,1,2].includes(o.branch)||!Number.isInteger(o.count)||o.count<1||o.count>100)throw Error('Invalid formation request');return {kind:o.kind,branch:o.branch,country:o.country==='base'?'base':country(o.country),count:o.count};
+      case 'company': if(!Number.isInteger(o.index)||o.index<0||o.index>=18||!['acquire','sell','regulate','nationalize','privatize','rescue'].includes(o.action))throw Error('Invalid company operation');return {kind:o.kind,index:o.index,action:o.action};
+      case 'fund': if(!['deposit','withdraw','buy','sell'].includes(o.action)||(['buy','sell'].includes(o.action)&&(!Number.isInteger(o.index)||o.index<0||o.index>=18)))throw Error('Invalid fund operation');return {kind:o.kind,action:o.action,index:['buy','sell'].includes(o.action)?o.index:0,amount:number(o.amount,.1,100000)};
+      case 'ambition': if(!campaignGoals.some(x=>x[0]===o.goal))throw Error('Invalid ambition');return {kind:o.kind,goal:o.goal};
       case 'review': return {kind:o.kind,name:string(o.name,100),category:executiveCategories.includes(o.category)?o.category:'Governance'};
     }
   });
 }
 function operationCost(o) {
   switch(o.kind){
+    case 'company':return advancedCompanyCost(o);
+    case 'fund':return o.action==='deposit'?o.amount:0;
     case 'market':return o.sector===-1?3:marketCost(o.sector,{regulate:3,nationalize:4,bailout:2,intervene:5}[o.action]);
     case 'initiative': case 'aid':return o.amount;
     case 'territory':return o.to===S.home&&campaignMode()!=='realistic'?o.amount:0;
@@ -156,6 +162,9 @@ function operationCost(o) {
 function operationText(o) {
   switch(o.kind){
     case 'policy':return controls[o.key][0]+' → '+o.value+(controls[o.key][2]===24||controls[o.key][2]===36?'B':o.key==='trade'?'':'%');
+    case 'company':return o.action+' '+govState().companies[o.index].name;
+    case 'fund':return 'Sovereign fund: '+o.action+' '+money(o.amount)+(['buy','sell'].includes(o.action)?' in '+govState().companies[o.index].name:'');
+    case 'ambition':return 'Set ambition: '+campaignGoals.find(x=>x[0]===o.goal)[1];
     case 'market':return o.action+' '+(o.sector===-1?'entire exchange':firms[o.sector]);
     case 'initiative':return 'Launch '+o.name+' · '+money(o.amount)+' · '+o.months+' months';
     case 'territory':return atlas[o.origin].a[o.index][0]+' → '+raw(o.to)+' · '+money(o.amount)+(campaignMode()==='realistic'?' · propose negotiated treaty':' · immediate sandbox transfer');
@@ -170,9 +179,18 @@ function validateExecutive(ops) {
   if(mode==='realistic'&&S.ap<1)throw Error('No executive orders remaining this month.');
   const total=sum(ops.map(operationCost));
   if(mode==='realistic'&&(total+sum(ops.filter(o=>o.kind==='territory'&&o.to===S.home).map(o=>o.amount)))>S.s.cash)throw Error('Insufficient treasury for '+money(total)+'.');
-  const provinces=new Set(), markets=new Set(), pol=new Set(), deploys=new Set(), trades=new Set();
+  const provinces=new Set(), markets=new Set(), pol=new Set(), deploys=new Set(), trades=new Set(),companies=new Set();
+  const g=govState();let fundCash=g.fund.cash;const holdings=g.fund.shares.slice();
   for(const o of ops){
-    if(o.kind==='territory'){
+    if(o.kind==='company'){
+      const c=g.companies[o.index];if(companies.has(o.index))throw Error('Only one change per company per order.');companies.add(o.index);
+      if(o.action==='acquire'&&c.owned>=10||o.action==='sell'&&!c.owned||o.action==='nationalize'&&c.national||o.action==='privatize'&&!c.national)throw Error('Company operation unavailable.');
+    }else if(o.kind==='fund'){
+      if(o.action==='deposit')fundCash+=o.amount;
+      else if(o.action==='withdraw'){if(fundCash<o.amount)throw Error('Insufficient sovereign fund cash.');fundCash-=o.amount;}
+      else if(o.action==='buy'){if(fundCash<o.amount)throw Error('Deposit enough funds first.');fundCash-=o.amount;holdings[o.index]+=o.amount*10/g.companies[o.index].price;}
+      else if(o.action==='sell'){const q=o.amount*10/g.companies[o.index].price;if(holdings[o.index]+.000001<q)throw Error('Insufficient sovereign fund holdings.');holdings[o.index]-=q;fundCash+=o.amount;}
+    }else if(o.kind==='territory'){
       const key=o.origin+':'+o.index,from=regionOwner(o.origin,o.index);
       if(from===o.to||!(from===S.home||o.to===S.home))throw Error('Transfer must involve your government and a different current owner.');
       if(provinces.has(key)||e.offers.some(x=>x.key===key&&x.status==='Pending'))throw Error('This province already has a transfer in progress.');
@@ -243,7 +261,8 @@ function applyTerritory(o) {
 }
 function executeExecutiveOperation(o) {
   const e=executiveState(),mode=campaignMode();
-  if(o.kind==='territory'){
+  if(['company','fund','ambition'].includes(o.kind)){executeGovernanceOperation(o);
+  }else if(o.kind==='territory'){
     if(mode==='realistic'){
       const key=o.origin+':'+o.index;
       e.offers.push({id:++e.serial,key,m:S.m,due:S.m+1,status:'Pending',operation:o,from:regionOwner(o.origin,o.index)});
@@ -260,6 +279,7 @@ function executeExecutiveOperation(o) {
     const cost=operationCost(o);cashFlow(-cost);
     const indices=o.sector===-1?S.shares.map((_,i)=>i):[o.sector];
     for(const i of indices){const q=S.shares[i];if(o.action==='regulate'){q.regulated=true;q.bubble=Math.max(0,q.bubble-8);marketMove(i,-1);}if(o.action==='nationalize'){q.nat=true;q.owned=Math.max(q.owned,4);marketMove(i,-4);}if(o.action==='bailout'){q.bubble=Math.max(0,q.bubble-12);marketMove(i,8);}if(o.action==='intervene'){marketMove(i,5);q.bubble=clamp(q.bubble+4,0,60);}}
+    for(const c of govState().companies.filter(c=>indices.includes(c.sector))){if(o.action==='regulate')c.regulated=true;if(o.action==='bailout')c.health=clamp(c.health+8);}
     if(o.sector===-1)S.policy.reg=clamp(S.policy.reg+10);
     change({approval:o.action==='nationalize'?-1:1,corrupt:o.action==='regulate'?-2:0,rep:o.action==='nationalize'?-2:0});
     executiveLog('Market intervention enacted',operationText(o)+'; prices, ownership or volatility updated.','market',[],{cash:-cost});

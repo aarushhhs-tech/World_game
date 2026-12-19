@@ -68,3 +68,17 @@ The code separates campaign state, atlas and map, inspectors, policy, military, 
 - Flag sprite derived from [flag-icons](https://github.com/lipis/flag-icons). The MIT notice is included.
 - Inter, Barlow Condensed and DM Mono are packaged locally with their respective Open Font License notices.
 
+
+## Living World / Presidential Legacy edition
+
+The campaign now evolves beyond any one administration. The lobby offers nine quick configuration presets, including global conflict, constitutional crisis, an unlimited sandbox, alternate-history alignments, economic recovery, and space research. Every scenario shares the persistent map and economy. Choose an ambition (statesman, executive ruler, superpower, economic giant, or open presidency) and change it through the Legacy dashboard. Ambitions have measurable milestones; completing one does not end the sandbox.
+
+- **Government & elections:** five legislative caucuses with evolving support and seat allocation, vice-presidential appointment, regional governors, negotiations, autonomy votes, and a recorded term-by-term election history. In realistic mode, an electoral defeat transfers control to the fictional successor; the country's policies, institutions, treasury, map and historical archive persist. Sandbox play keeps the incumbent. The atlas is fixed; autonomy votes change self-government, not the number of playable countries.
+- **National exchange:** 18 fictional companies across the six existing sectors. Regulation, nationalization, privatization, bailouts, share purchases and sales affect actual simulated state. The sovereign fund separates treasury transfers from its portfolio; prices, dividends and government share income evolve each month.
+- **Living world:** independent foreign pacts, shifts in alignment, leadership changes, trade expansion or suspensions, global tension and abstract conflicts. Domestic crisis response windows interact with policy and national indicators.
+- **Briefings & legacy:** six reporting desks, seven-factor legacy score, presidential speeches, election results, a newspaper, a campaign retrospective and the existing illustrated documentary. Campaign media is fictional and does not post to any real service.
+- **Phone layout:** compact header, 2×3 national indicators, five primary bottom destinations, map and command input, full-height department sheets, touch-friendly dialogs, flexible card grids, and safe-area spacing. Every department is available under More. Phone layout is responsive; results may vary by device and browser.
+
+New command examples: `Deposit $50 billion into the sovereign wealth fund and then invest $20 billion from the sovereign wealth fund in Prism Systems`, `Nationalize Prism Systems`, `Privatize Prism Systems`, `Set my goal to the statesman`, `Show presidential briefing`, `Show stock exchange`, and `Read newspaper`. Commands operate on fictional in-game state only. The offline command planner supports these typed operations; an optional user-configured AI gateway can propose the same validated operations. Arbitrary requests outside supported mechanics still require review.
+
+Test with `node test.cjs`, `node executive-test.cjs`, `node governance-test.cjs`, `node director-test.cjs`, and `node proxy-test.mjs`.

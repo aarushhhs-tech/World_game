@@ -151,6 +151,10 @@ const govs = ['Democracy', 'Parliamentary republic', 'Military council', 'Autocr
     'Financial crisis',
     'Failing state',
     'Orbital race',
+    'Global conflict',
+    'Constitutional crisis',
+    'Unlimited sandbox',
+    'Alternate history',
   ],
   levels = ['Standard', 'Hard', 'Sandbox', 'Easy'];
 const first =
