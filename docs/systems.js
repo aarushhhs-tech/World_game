@@ -186,6 +186,8 @@ function validateSave(a) {
   }
   for(const [key,owner] of Object.entries(a.threads?.territoryOwners||{})){const [k,i]=key.split(':');ok(ids.includes(k)&&atlas[k].a[+i]&&ids.includes(owner));}
   validateGovernance(a);
+  validateCareer(a);
+  if(a.calendarStart!=null)ok(Number.isInteger(a.calendarStart)&&a.calendarStart>=2029&&a.calendarStart<=2201);
   scan(a);
 }
 function checkpoint(turn = false) {
@@ -202,6 +204,7 @@ function restore(str) {
     closeModal();
     closePanel(false);
     render();
+    if(typeof document.createElement==="function"&&!document.body.classList.contains("lobby-open")){if(careerLocked())showCareer();else hideCareer();}
     return true;
   } catch {
     S = old;

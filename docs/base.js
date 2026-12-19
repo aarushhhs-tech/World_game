@@ -303,5 +303,5 @@ function province(k, i) {
     share: 1 / atlas[k].a.length,
   };
 }
-const date = (m = S.m) => new Date(2030, m, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }),
+const date = (m = S.m, year = S?.calendarStart || 2030) => new Date(year, m, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }),
   unlocked = () => ['sandbox','god'].includes(S.threads?.sandboxMode?.[0]?.[1] || (S.level===2?'sandbox':'realistic'));

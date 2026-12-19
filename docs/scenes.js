@@ -262,7 +262,7 @@ function tv(i = 0, segment = 0) {
       ...channels.map((t, j) =>
         btn(
           'tv:' + j,
-          t,
+          '<span class="outlet-mark outlet-'+['fox','cnn','bbc','aj','cnbc','sky'][j]+'">'+esc(t)+'</span>',
           i === j ? 'active' : '',
           '',
         ),

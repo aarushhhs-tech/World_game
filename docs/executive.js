@@ -175,6 +175,7 @@ function operationText(o) {
   }
 }
 function validateExecutive(ops) {
+  if(careerLocked())throw Error("Executive powers unlock at inauguration.");
   const mode=campaignMode(),e=executiveState();
   if(mode==='realistic'&&S.ap<1)throw Error('No executive orders remaining this month.');
   const total=sum(ops.map(operationCost));

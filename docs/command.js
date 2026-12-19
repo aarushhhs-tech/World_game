@@ -477,6 +477,7 @@ function applyEffects(e) {
 async function issue(text, context = '') {
   text = text.trim().slice(0, 600);
   if (!text || busy || S.ending) return;
+  if(careerLocked())return toast('Campaign mode: win the election to unlock presidential commands.');
   if (!context) {
     if (governanceCommand(text)) { const el=$('#order'); if(el)el.value=""; return; }
     if (/^(?:show|open|review|view) (?:the )?(?:executive ledger|orders ledger|initiatives|territorial treaties)$/i.test(text)) return executiveLedger();

@@ -36,9 +36,15 @@ let election = [],
   result = '',
   memorySave = '',
   activeEvent = false;
-// Historical reference scenario: real public figures as of January 2025.
+// Dated reference scenario: public officeholders from the UN list of 20 October 2026.
 // All subsequent actions and outcomes are fictional simulation content.
-const historicalLeaders={USA:'Joe Biden',IND:'Narendra Modi',CHN:'Xi Jinping',RUS:'Vladimir Putin',GBR:'Keir Starmer',FRA:'Emmanuel Macron',CAN:'Justin Trudeau',MEX:'Claudia Sheinbaum',BRA:'Luiz Inácio Lula da Silva',ARG:'Javier Milei',TUR:'Recep Tayyip Erdoğan',UKR:'Volodymyr Zelenskyy',AUS:'Anthony Albanese',JPN:'Shigeru Ishiba',DEU:'Olaf Scholz',ITA:'Giorgia Meloni',ZAF:'Cyril Ramaphosa',IDN:'Prabowo Subianto',EGY:'Abdel Fattah el-Sisi'};
+const historicalLeaders={USA:'Donald Trump',GBR:'Andy Burnham',CAN:'Mark Carney',DEU:'Friedrich Merz',JPN:'Sanae Takaichi',IND:'Narendra Modi',CHN:'Xi Jinping',RUS:'Vladimir Putin',FRA:'Emmanuel Macron',MEX:'Claudia Sheinbaum',BRA:'Luiz Inácio Lula da Silva',ARG:'Javier Milei',TUR:'Recep Tayyip Erdoğan',UKR:'Volodymyr Zelenskyy',AUS:'Anthony Albanese',ITA:'Giorgia Meloni',ZAF:'Cyril Ramaphosa',IDN:'Prabowo Subianto',EGY:'Abdel Fattah el-Sisi',KOR:'Lee Jae Myung',PRK:'Kim Jong Un',SAU:'Mohammed bin Salman',ISR:'Benjamin Netanyahu',PAK:'Shehbaz Sharif',IRN:'Masoud Pezeshkian',NLD:'Rob Jetten',IRL:'Micheál Martin',COL:'Abelardo de la Espriella',CHL:'José Antonio Kast',POL:'Donald Tusk',ARE:'Mohamed bin Zayed Al Nahyan',SGP:'Lawrence Wong',VNM:'To Lam',PHL:'Ferdinand Marcos Jr.',VEN:'Delcy Rodríguez',IRQ:'Ali Falih Al-Zaidi'};
+const leadershipReference='20 October 2026 · United Nations Protocol and Liaison Service';
+// Government labels are simplified scenario categories; no generated personality
+// or policy choice should be read as a factual claim about an actual officeholder.
+const referenceGov={GBR:'Parliamentary monarchy',CAN:'Parliamentary monarchy',AUS:'Parliamentary monarchy',JPN:'Parliamentary monarchy',NLD:'Parliamentary monarchy',DEU:'Federal parliamentary republic',IND:'Federal parliamentary republic',IRL:'Parliamentary republic',ITA:'Parliamentary republic',FRA:'Semi-presidential republic',MEX:'Federal presidential republic',BRA:'Federal presidential republic',ARG:'Federal presidential republic',CHN:'Single-party state',VNM:'Single-party state',PRK:'Single-party state',RUS:'Presidential system',UKR:'Republic',SAU:'Monarchy',ARE:'Federal monarchy',POL:'Parliamentary republic',ISR:'Parliamentary republic',PAK:'Parliamentary republic',KOR:'Presidential republic',PHL:'Presidential republic',TUR:'Presidential republic',IDN:'Presidential republic',EGY:'Presidential republic'};
+
+
 const historicalScenarios=[
  ['2008 global financial crisis','A simulated credit shock inspired by the 2008 financial crisis.',{gdp:-8, jobs:1,approval:-2}],
  ['2021 global supply-chain disruption','A simulated shipping and supply bottleneck inspired by 2021.',{inflation:0.5,supply:-3}],
@@ -195,8 +201,8 @@ function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profil
     voted: [],
     chain: 0,
   };
-  for(const [k,n] of Object.entries(historicalLeaders))if(k!==home&&S.world[k])S.world[k].leader=n;
-  notice('Alternate history scenario · foreign leadership reference: January 1, 2025. Future events are fictional.',[home],true);
+  for(const [k,n] of Object.entries(historicalLeaders))if(k!==home&&S.world[k]){const w=S.world[k];w.leader=n;w.trait='Simulated profile';if(referenceGov[k])w.gov=referenceGov[k];}
+  notice('Contemporary realistic fiction · foreign leadership reference: 20 October 2026. All subsequent campaign events are fictional.',[home],true);
   S.regions = makeRegions(home, S.s.approval);
   let r = S.regions.find((r) => r.n === 'California') || S.regions[0];
   r.problem = 'Labor strike';
@@ -246,7 +252,7 @@ function syncWorld() {
       S.player.business * 15,
   );
   s.relations = round(50 + sum(S.agents.map((k) => rel(k))) / 20);
-  a.leader = S.player.n;
+  a.leader = careerLocked()?'Incumbent administration (fictional)':S.player.n;
   a.gov = govs[S.gov];
   a.trait = S.decrees.includes(0) ? 'Executive rule' : 'Incumbent';
   a.force = [0, 1, 2].map((b) => int(sum(S.units.filter((u) => u.b === b).map(unitPower))));
@@ -299,6 +305,7 @@ function relations(k, d) {
   if (k && k !== S.home) S.world[k].rel = clamp(int(rel(k) + d), -100, 100);
 }
 function reason(c = 0, key = '') {
+  if(careerLocked())return "Executive powers unlock at inauguration.";
   return S.ending
     ? 'Mandate ended'
     : busy
@@ -438,6 +445,7 @@ function checkEnd() {
   else if (s.approval <= 5) notice('Impeachment threat · presidency continues', [S.home]);
 }
 function month() {
+  if(careerLocked())return;
   if (busy || S.ending) return;
   if (S.crisis) return crisisRoom();
   if (S.dyn) return dynamicEvent();
@@ -461,6 +469,7 @@ function month() {
   historicalMonth();
   updateExecutiveMonth();
   governanceMonth();
+  careerPromiseMonth();
   syncWorld();
   snapshot();
   checkEnd();

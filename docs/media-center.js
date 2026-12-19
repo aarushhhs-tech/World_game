@@ -22,7 +22,7 @@
   function draw(){
     const e=executiveState(),recent=S.log.slice(0,30);
     d.replaceChildren();const top=el('div','',d,'mediaHeader');el('h2','WORLD MEDIA CENTER',top);el('small',date()+' · FICTIONAL SIMULATION',top);
-    el('p','Generated campaign commentary, not actual reporting, endorsements or real social posts.',d,'mediaWarning');
+    el('p','Generated campaign commentary, not actual reporting, endorsements or real social posts. Real leader names use a dated 20 October 2026 reference; future conduct and outcomes are fictional.',d,'mediaWarning');
     const bar=el('div','',d,'mediaBar');
     for(const [id,label] of [['news','News desk'],['social','Pulse'],['leaders','World leaders']])button(bar,label,()=>{tab=id;query='';draw()},tab===id?'gold':'');
     button(bar,hiddenBrief?'Show briefing':'Hide briefing',()=>{hiddenBrief=!hiddenBrief;apply();draw()});
@@ -32,10 +32,11 @@
       const input=el('input','',d);input.placeholder='Find a country or leader';input.value=query;input.setAttribute('aria-label','Find a country or leader');
       const grid=el('div','',d,'leaderGrid');
       function paint(){grid.replaceChildren();const list=ids.filter(k=>S.world[k]?.leader&&(raw(k)+' '+S.world[k].leader).toLowerCase().includes(query.toLowerCase()));el('small',list.length+' campaign leaders',grid);
-        for(const k of list){const a=el('article','',grid);el('small',raw(k),a);el('h3',cleanLabel(S.world[k].leader),a);el('p',S.world[k].gov+' · '+status(k),a);const f=e.foreign[k];if(f)el('small',f.stance+' · '+f.last,a);button(a,'Open country',()=>{d.close();act('country:'+k)});}}
+        for(const k of list){const a=el('article','',grid);el('small',raw(k),a);el('h3',cleanLabel(S.world[k].leader),a);el('small',S.world[k].leader===historicalLeaders[k]?'2026 reference name':'Fictional simulation officeholder',a);el('p',S.world[k].gov+' · '+status(k),a);const f=e.foreign[k];if(f)el('small',f.stance+' · '+f.last,a);button(a,'Open country',()=>{d.close();act('country:'+k)});}}
       input.oninput=()=>{query=input.value;paint()};paint();return;
     }
     if(tab==='news'){
+      const outlets=el('div','',d,'media-outlets');for(const [brand,klass,lens,url] of campaignOutlets){const link=el('a',brand,outlets,'outlet-mark outlet-'+klass);link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.title='Open real-world reporting, outside the simulation';}
       const topStory=recent[0];if(topStory){const hero=el('article','',d,'newsLead');el('small','LEAD STORY · '+date(topStory.m),hero);el('h2',topStory.t,hero);const x=e.ledger.find(x=>x.m===topStory.m&&topStory.t.startsWith(x.title));el('p',x?x.detail:'The campaign intelligence desk is following developments. See the activity log for the underlying event.',hero);button(hero,'Watch simulated TV',()=>{d.close();tv()});}
       for(const x of recent.slice(1)){const a=el('article','',d);el('small','Sovereign News Desk / '+date(x.m),a);el('h3',x.t,a);const action=e.ledger.find(y=>y.m===x.m&&x.t.startsWith(y.title));if(action)el('p',action.detail,a);}
       return;

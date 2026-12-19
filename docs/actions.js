@@ -26,6 +26,14 @@ function act(token) {
     j = Number(b),
     s = S.s,
     h = S.home;
+  if(a==='candidateSetup')return careerSetup();
+  if(a==='candidateStart'){
+    const p=document.querySelector('input[name=candidateParty]:checked')?.value||'dem';
+    archiveCurrentCampaign();startCandidate({party:p,name:$('#candidateName').value,age:$('#candidateAge').value,senate:$('#candidateState').value,slogan:$('#candidateSlogan').value});firstRun=false;closePanel(false);closeModal();render();showCareer();return;
+  }
+  if(careerGuardAction(a))return toast('Executive powers are locked until inauguration.');
+  if(a==='careerAgenda')return popup('Election mandate & campaign promises',careerAgenda(),'full');
+  if(a==='promise'){const p=S.career?.promises?.[i];if(p)return previewExecutive({source:'Election mandate',operations:[{kind:'policy',key:p.key,value:p.target}]},p.title+' campaign pledge');return;}
   if(handleGovernance(a,k,b,i,j))return;
   if(a==='commandHandbook'){closePanel();document.getElementById('guideToggle')?.click();return;}
   if(a==='executiveConfirm')return commitExecutive();
@@ -69,6 +77,7 @@ function act(token) {
       closePanel(false);
       render();
       toast('Campaign restored');
+      if(careerLocked())showCareer();else hideCareer();
     } catch {
       S = prev;
       save();

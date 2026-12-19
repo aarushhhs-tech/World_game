@@ -16,6 +16,7 @@ function hub() {
     group(
       btn('setup', 'New game'),
       btn('office', 'Office'),
+      ...(S.career?.phase==='president'?[btn('careerAgenda','Election mandate & promises','gold')]:[]),
       btn('presBrief','Presidential briefing'),
       btn('legacyDashboard','Legacy & ambitions'),
       btn('newspaper','Newspaper'),

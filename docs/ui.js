@@ -354,7 +354,7 @@ function briefBody() {
         ),
       )
       .join('') +
-    (firstRun
+    (S.career?.phase==='president'?btn('careerAgenda','Campaign promises','gold wide'):'') + (firstRun
       ? '<div class="onboard"><b>Your first turn</b><p>Review the decision, issue up to six orders, then end the month.</p>' +
         group(btn('help', 'Quick guide', 'link'), btn('setup', 'New game', 'link')) +
         '</div>'
