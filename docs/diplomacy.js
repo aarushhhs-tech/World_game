@@ -215,9 +215,7 @@ function warsPanel(wars=S.wars) {
           ' · Month ' +
           (w.age + 1) +
           ' · ' +
-          (w.score >= 0 ? name(a) : name(b)) +
-          ' leads by ' +
-          Math.abs(w.score) +
+          (w.score===0?'Even front':name(w.score>0?a:b)+' leads by '+Math.abs(w.score)) +
           '</p><meter min="-100" max="100" value="' +
           w.score +
           '"></meter>' +

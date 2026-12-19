@@ -122,7 +122,12 @@ function dispatchWorld(a,k,b){
  else if(a==='posture'){
    const w=conflict(S.home,k);if(w&&[0,1,2].includes(+b)){w.posture=+b;save();frontDetail(w);}
  }else if(a==='theater'){
-   closeModal();closePanel(false);layer=5;render();focusMap(b===S.home?k:b);
+   closeModal();closePanel(false);layer=5;render();
+   const [x,y]=geo(k),[u,v]=geo(b),dx=Math.abs(u-x),dy=Math.abs(v-y);
+   const width=Math.max(1,mapEl.clientWidth),height=Math.max(1,mapEl.clientHeight);
+   const baseScale=Math.min(Math.max(width,Math.min(780,height*1.6))/34800,height/18300);
+   const fit=Math.min(width*.69/(dx+240),height*.55/(dy+Math.min(120,.29*dx)+260))/baseScale;
+   fly((x+u)/2,(y+v)/2,Math.min(40,fit));
  }else return false;
  return true;
 }

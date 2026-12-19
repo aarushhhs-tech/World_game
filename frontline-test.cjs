@@ -25,6 +25,7 @@ const examples=Object.values(vm.runInNewContext('('+fs.readFileSync(base+'handbo
 ctx.examples=examples;
 vm.runInContext(`
 let screen='',html='',lastPanel='',feedback='';
+function fly(x,y,zoom){assert(Number.isFinite(x+y+zoom)&&zoom>0);screen='map'}
 function popup(title,body){screen=title;html=body}
 function toast(t){feedback=t}
 function panel(k,t){lastPanel=k+':'+t}
@@ -46,7 +47,8 @@ assert.equal(ops[0].count,2);assert.equal(ops[0].branch,1);assert.equal(ops[0].c
 await issue('Show air force');assert.equal(lastPanel,'military:Air Force');
 await issue('attack India');assert.equal(screen,'Declare war');assert(!war('IND'));
 act('war:IND');assert(war('IND'));
-act('fronts');assert(html.includes('View front'));
+act('fronts');assert(html.includes('View front'));assert(!warsPanel().includes('leads by 0'));
+mapEl.clientWidth=390;mapEl.clientHeight=580;act('theater:USA:IND');assert.equal(screen,'map');assert.equal(layer,5);
 act('conflict:USA:IND');assert.equal(screen,'Field dispatch');assert(html.includes('Regroup'));
 act('posture:IND:1');assert.equal(conflict('USA','IND').posture,1);
 act('calendar');assert(html.includes('+1 hour'));
