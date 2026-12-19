@@ -1486,3 +1486,82 @@ body #order{letter-spacing:.01em}
 #campaignLobby .lobbySlot{background:#15243588;padding-inline:12px;border-radius:6px}
 #map::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#07131e35,transparent 12%,transparent 88%,#07131e35),linear-gradient(0deg,#07131e30,transparent 15%,transparent 85%,#07131e30)}
 #brief .news:hover{background:#84bcff09}
+
+/* Executive edition: compact controls and a full-screen campaign lobby. */
+body>header{gap:8px;padding:0 16px;min-width:0;overflow:hidden}
+header .brand{flex:0 0 auto;gap:8px;padding-right:13px;font-size:1.42rem}
+header .brand svg{width:34px}
+header .spacer{flex:1 1 8px;min-width:0}
+header>button,header #tools{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal}
+header button{min-height:38px;padding:7px 10px}
+header #nation span{min-width:0}
+header #nation b{max-width:150px}
+header #date{padding-left:8px}
+header #date b{max-width:none}
+header #next{padding:10px 14px}
+header #tools{gap:1px}
+header #tools button{padding:7px}
+header #tools .signal{font-size:.7rem}
+#commandFocus,#sandboxControl,#tutorialButton,#externalNews{display:none!important}
+#mainMenu{border:1px solid #354a60;background:#16283b}
+#watch{border:1px solid #65523a;color:#eac58a}
+#command{min-width:0}
+footer button{white-space:nowrap;flex-shrink:0}
+#campaignLobby{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;border:0;border-radius:0;overflow:auto;padding:clamp(24px,6vw,90px);background:linear-gradient(90deg,#0b1525 5%,#0d1928ed 42%,#0c1926aa),radial-gradient(ellipse at top right,#3c526c,#0b1420 70%);color:#edf3fa}
+#campaignLobby::backdrop{background:#050b13}
+body.lobby-open>header,body.lobby-open>nav,body.lobby-open>main{visibility:hidden}
+.lobbyWrap{position:relative;isolation:isolate;max-width:1440px;margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:clamp(24px,5vw,80px);align-items:center;min-height:75vh}
+.lobbyHero:before{content:"";position:absolute;z-index:-1;right:-7vw;top:-5vh;width:min(90vw,1000px);height:80vh;background:url(presidential-palace.svg) no-repeat top right/contain;opacity:.20;pointer-events:none;mask-image:linear-gradient(110deg,transparent,#000)}
+#campaignLobby h1{font-family:DM,monospace;font-size:clamp(40px,7.6vw,110px);letter-spacing:.085em;color:#f2d49d;text-shadow:0 8px 30px #0009;margin:14px 0;line-height:1.05}
+.lobbyKicker{letter-spacing:.19em;color:#9fb6c9}
+.lobbyTagline{font-size:clamp(17px,2vw,24px);color:#c6d9e8}
+.lobbyCurrent{border-left:2px solid #d3af74;padding-left:13px;color:#dfebf7}
+.lobbyActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:20px 0}
+.lobbyActions button{min-height:48px;white-space:normal}
+.lobbyArchive{background:#101e2ded;border:1px solid #41526a;border-radius:14px;padding:22px;box-shadow:0 16px 70px #0006}
+.lobbyArchive h2{font-size:1.35rem}
+.lobbySlot{border-top:1px solid #33475a;padding:14px 0;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lobbySlot .slotName,.lobbySlot span{flex:1 1 120px;min-width:0}
+.lobbySlot button{font-size:.78rem;padding:7px 9px}
+.lobbySlot small{font-size:.65rem;letter-spacing:.08em;padding-bottom:4px}
+body.campaign-enter>main{animation:campaign-reveal .55s ease-out both}
+@keyframes campaign-reveal{from{opacity:0;filter:brightness(.5);transform:scale(.985)}to{opacity:1;filter:none;transform:none}}
+.executive-ops{display:grid;gap:8px;margin:12px 0}
+.executive-ops article{border-left:3px solid #d3ae72;padding:12px;background:#152638}
+.executive-source{color:#d8b679;font-size:.78rem;letter-spacing:.05em;text-transform:uppercase}
+@media(max-width:1050px){
+ header .brand{font-size:1.15rem;padding-right:8px}header .brand svg{width:26px}
+ header #nation b{max-width:106px}header #tools .signal,header #tools button[data-a=help]{display:none}
+}
+@media(max-width:760px){
+ body>header{padding:0 8px;gap:5px;overflow-x:auto;scrollbar-width:none}
+ header .brand{font-size:0;border:0;padding:0;gap:0}header .brand svg{width:25px}
+ header #nation b{max-width:90px}header #nation .flag{width:28px;height:20px}
+ header #mainMenu{font-size:.72rem;padding:6px}
+ header #watch{font-size:0;padding:6px;min-width:32px}header #watch svg{width:18px}
+ header #tools{display:none}header #date b{font-size:.72rem}header #date small{font-size:.6rem}header #date{padding:2px 4px}
+ header #next{font-size:.76rem;padding:9px}
+ .lobbyWrap{grid-template-columns:1fr;min-height:0;gap:12px}
+ .lobbyHero:before{height:55vh;opacity:.13}
+ .lobbyArchive{padding:17px}
+ #campaignLobby h1{font-size:clamp(37px,9vw,68px)}
+ #campaignLobby{padding:18px}
+}
+@media(max-width:480px){
+ header #nation span{display:none}header #date small{display:none}
+ #command{gap:4px;padding:6px}#command .terminal{display:none}#command #order{min-width:58px}#command #send{padding:10px 8px}
+ #command #guideToggle{max-width:82px;font-size:.7rem;padding:6px}
+ footer button{font-size:.68rem;padding:5px}
+}
+#mediaCenter{width:min(850px,96vw);max-height:90dvh;background:#101d2b;color:#edf3fa;border:1px solid #89734f;padding:22px;border-radius:13px;overflow:auto}
+#mediaCenter .mediaHeader{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+#mediaCenter .mediaBar{display:flex;gap:7px;flex-wrap:wrap;position:sticky;top:0;background:#101d2b;padding:10px 0;z-index:3;border-bottom:1px solid #34475b}
+#mediaCenter article{border:1px solid #34475b;border-radius:9px;margin:10px 0;padding:15px;background:#142437}
+#mediaCenter .newsLead{border-top:3px solid #eac58a;background:linear-gradient(130deg,#25364b,#132334)}
+#mediaCenter h3{margin:8px 0;color:#eac58a}#mediaCenter .mediaWarning{color:#eac58a;font-size:12px}
+#mediaCenter .compose{display:flex;gap:8px;align-items:center}#mediaCenter textarea{min-height:78px;flex:1}
+#mediaCenter .pulseSource{margin:18px 0 0;font-weight:700}#mediaCenter .pulsePost{margin:6px 0}#mediaCenter .pulsePost p{margin:8px 0}
+#mediaCenter .leaderGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:8px;margin-top:12px}
+#mediaCenter .leaderGrid>small{grid-column:1/-1}#mediaCenter .leaderGrid article{margin:0}
+#mediaCenter>input{margin:12px 0;width:100%}#mediaCenter button[aria-pressed=true]{color:#ef9690}
+body.hideCampaignBrief #brief{display:none!important}body.hideCampaignBrief #board{grid-template-columns:minmax(0,1fr)!important}body.hideCampaignWire #wire{display:none!important}

@@ -232,23 +232,29 @@ function showRoom(which) {
   atmosphere(which);
 }
 const channels = ['Fox News','CNN','BBC News','Al Jazeera','CNBC','Sky News'];
-function scripts() {
-  const t=S.log[0]?.t||'No new campaign developments.', a=S.s, w=S.wars[0];
+let tvSegment=0;
+function scripts(segment=0) {
+  const entry=S.log.slice(0,8)[segment%Math.max(1,Math.min(8,S.log.length))]||{t:'No new campaign developments',ks:[]};
+  const t=entry.t,a=S.s,w=S.wars[0],e=executiveState(),record=e.ledger.find(x=>x.m===entry.m&&t.startsWith(x.title)),partner=entry.ks?.find(k=>k!==S.home);
+  const isEconomy=/market|economic|tax|growth|fund|price|sale|trade|budget|transfer/i.test(t);
+  const isConflict=/war|conflict|military|occupation|formation/i.test(t);
+  const detail=record?record.detail:'The simulated administration continues to monitor developments.';
   const lenses=[
-    'Security and conservative commentary lens: How does this decision affect national sovereignty, border security, government spending and individual freedom? Approval stands at '+a.approval+'%.',
-    'Domestic accountability lens: What are the consequences for citizens, institutional checks and the administration’s accountability? Public trust is '+a.trust+'%.',
-    'International public-service lens: What is the wider context, and how might other countries and affected communities respond? International standing is '+a.rep+'.',
-    'Global affairs lens: What are the diplomatic and humanitarian implications, particularly for affected communities and neighboring countries?',
-    'Business lens: Growth is '+S.world[S.home].growth+'%, inflation is '+a.inflation+'%, and the central rate is '+S.policy.rate+'%.',
-    'Conflict and international affairs lens: '+(w?'The campaign records an active conflict involving '+w.p.map(raw).join(' and ')+'.':'No active wars are recorded.')
+    isConflict?'Security desk: The cabinet faces questions about commitments, public order and diplomatic alternatives. National stability is '+a.stability+'%.':'Executive desk: The issue is whether the policy strengthens national institutions. Presidential support is '+a.approval+'%.',
+    'Accountability desk: '+(record?'The order has been recorded in the public campaign ledger.':'Officials have not issued a detailed order report.')+' Legislative support is '+S.parliament+'% and media trust is '+a.trust+'%.',
+    'World briefing: '+(partner?'The fictional government of '+raw(partner)+' is part of the development.':'The story concerns the simulated domestic administration.')+' International reputation is '+a.rep+'.',
+    'Global affairs: '+(isConflict?'The report focuses on affected communities, negotiations and civilian protection.':'Observers are examining cross-border and community impacts.')+' Simulated displacement stands at '+S.refugees.toLocaleString()+'.',
+    'Finance desk: '+(isEconomy?'The markets are evaluating the fiscal implications.':'Analysts are tracking the broader economy.')+' Treasury '+money(a.cash)+', GDP '+money(a.gdp)+', inflation '+a.inflation+'% and monthly balance '+signed(ledger().net)+'B.',
+    'Evening world report: '+(w?'The simulation records '+S.wars.length+' active international conflicts, while policymakers debate peaceful settlement.':'There are no active recorded conflicts.')+' '+(partner?'Diplomatic attention turns to '+raw(partner)+'.':'The next cabinet briefing is expected soon.')
   ];
-  return lenses.map(line=>'Fictional game commentary, not an actual broadcast. '+t+' '+line);
+  return lenses.map((line,i)=>t+'. '+line+' '+(i===1||i===2?detail:''));
 }
-function tv(i = 0) {
+function tv(i = 0, segment = 0) {
+  tvSegment=segment;
   i = Math.max(0, Math.min(channels.length-1, Number(i)||0));
   channel = i;
   sceneStep = 0;
-  let script = scripts()[i],
+  let script = scripts(tvSegment)[i],
     breaking = !!S.urgent || !!S.crisis;
   popup(
     'Broadcast center',
@@ -262,7 +268,7 @@ function tv(i = 0) {
         ),
       ),
     ) +
-      '<p style="color:#eac58a">FICTIONAL SIMULATION • Unaffiliated with the named broadcasters. Editorial lenses are game abstractions, not verified outlet positions.</p><div id="screen"></div><div class="subtitles" aria-live="polite">' +
+      '<p style="color:#eac58a">FICTIONAL SIMULATION • Unaffiliated with the named broadcasters. Editorial lenses are game abstractions, not verified outlet positions.</p><div id="screen" class="channel-'+i+'"></div><div class="subtitles" aria-live="polite">' +
       esc(script) +
       '</div>' +
       group(
@@ -282,7 +288,7 @@ function tv(i = 0) {
         (mode === 2
           ? art(i === 5 ? 1 : i === 4 ? 2 : 3)
           : artboard(
-              rect(0, 0, 560, 320, '#17365b') +
+              rect(0, 0, 560, 320, ['#183d71','#542433','#431d25','#3d3022','#173b39','#283b58'][i]) +
                 skyline(i, '#14273e', 265) +
                 repeat(6, (n) => rect(n * 110, 0, 4, 300, '#62adff44')),
             )) +
@@ -291,7 +297,7 @@ function tv(i = 0) {
         portrait('anchor' + i, 10, true) +
         (mode === 1 ? portrait('panelist' + i, -22) : '') +
         '</div>' +
-        (mode === 0 ? '<div class="graphic">' + (i === 4 ? art(2) : worldGraphic()) + '</div>' : '') +
+        (mode === 0 ? '<div class="graphic">' + (i === 4 ? art(2) : i===0?art(1):i===3?art(4):worldGraphic()) + '</div>' : '') +
         (mode !== 2 ? '<div class="desk"></div>' : '') +
         '<div class="lower"><span>' +
         (breaking
@@ -302,7 +308,7 @@ function tv(i = 0) {
               ? 'Panel discussion'
               : esc(person(i + 107))) +
         '</span><b>' +
-        esc((breaking ? S.urgent || S.crisis : script).slice(0, 92)) +
+        esc((breaking ? S.urgent || S.crisis : S.log[tvSegment%Math.max(1,Math.min(8,S.log.length))]?.t||script).slice(0, 92)) +
         '</b></div><div class="tape"><div class="crawl">' +
         repeat(
           2,

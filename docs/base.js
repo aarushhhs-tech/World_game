@@ -300,4 +300,4 @@ function province(k, i) {
   };
 }
 const date = (m = S.m) => new Date(2030, m, 1).toLocaleString('en-US', { month: 'long', year: 'numeric' }),
-  unlocked = () => S.level === 2;
+  unlocked = () => ['sandbox','god'].includes(S.threads?.sandboxMode?.[0]?.[1] || (S.level===2?'sandbox':'realistic'));

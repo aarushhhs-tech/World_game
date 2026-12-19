@@ -27,7 +27,7 @@ function decorate() {
     'afterbegin',
     btn(
       'aiLog',
-      points != null ? 'Intel ' + esc(points) : endpoint ? 'Intel online' : 'Local mode',
+      points != null ? 'Intel ' + esc(points) : endpoint ? 'Intel online' : 'Local engine',
       'hide signal',
     ),
   );
@@ -47,6 +47,7 @@ function handleExtra(a, k, b, i, j) {
     p = S.player;
   if (a === 'quick' || a === 'daily') {
     let day = Number(new Date().toISOString().slice(0, 10).replaceAll('-', ''));
+    archiveCurrentCampaign();
     newGame('USA', '', 0, a === 'daily' ? day % 8 : 0, 0, a === 'daily' ? { seed: day, daily: true } : {});
     closeModal();
     render();

@@ -47,8 +47,10 @@ const context = vm.createContext({
     );
   },
 });
-for (let [, f] of fs.readFileSync(dir + 'index.html', 'utf8').matchAll(/<script src="(.*?)"/g))
-  if (f !== 'actions.js') vm.runInContext(fs.readFileSync(dir + f, 'utf8'), context, { filename: f });
+for (let [, f] of fs.readFileSync(dir + 'index.html', 'utf8').matchAll(/<script src="(.*?)"/g)) {
+  f=f.split('?')[0];
+  if(!['actions.js','lobby.js','handbook.js','dispatch-art.js','media-center.js'].includes(f))vm.runInContext(fs.readFileSync(dir+f,'utf8'),context,{filename:f});
+}
 vm.runInContext(
   `
 newGame();endpoint='https://proxy.invalid/command';

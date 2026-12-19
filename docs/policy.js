@@ -28,7 +28,7 @@ function ledger(p = S.policy) {
       sum(S.shares.map((x) => x.owned * 0.01 * x.p + (x.nat ? 2 : 0))) -
       S.embargo.length * 3,
     sectors = p.health + p.education + p.police + p.defense + p.welfare,
-    regional = sum(S.regions.map((r) => r.budget)),
+    regional = sum(S.regions.map((r,i) => ownRegion(i)?r.budget:0)),
     interest = (s.debt * p.rate) / 1200,
     maintenance = upkeep();
   return {

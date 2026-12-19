@@ -74,8 +74,10 @@ function countryPanel(k) {
     (a.memory.map((x) => '<p>' + esc(x) + '</p>').join('') || 'No previous exchanges') +
     label('Latest intelligence') +
     newsFor(k) +
+    (h?'':(label('Foreign government outlook')+'<p>'+esc(executiveCountry(k).stance)+' · '+esc(executiveCountry(k).last)+'<br>Estimated reserves '+money(executiveCountry(k).cash)+' · debt '+money(executiveCountry(k).debt)+'</p>')) +
     label('Regions') +
-    atlas[k].a.map(([n], i) => btn('region:' + k + ':' + i, esc(n), 'chip')).join('')
+    atlas[k].a.map(([n], i) => btn('region:' + k + ':' + i, esc(n)+(regionOwner(k,i)!==k?' → '+name(regionOwner(k,i)):''), 'chip')).join('') +
+    Object.entries(S.threads.territoryOwners||{}).filter(([key,owner])=>owner===k&&!key.startsWith(k+':')).map(([key])=>{let [origin,i]=key.split(':');return btn('region:'+origin+':'+i,esc(atlas[origin].a[+i][0])+' · acquired','chip')}).join('')
   );
 }
 const localActs = [
@@ -93,9 +95,12 @@ const localActs = [
 ];
 function regionPanel(k, i) {
   let r = province(k, i),
-    own = k === S.home,
+    own = k === S.home && regionOwner(k,i)===S.home,
     a = S.world[k];
+  const owner=regionOwner(k,i),occupied=executiveState().occupations[k+':'+i],transfer=executiveState().territory[k+':'+i];
+  if(owner!==k)return '<article><b>'+esc(r.n)+'</b><p>Original atlas: '+name(k)+' · Current sovereignty: '+name(owner)+'. '+(occupied?'Temporary occupation: '+name(occupied.owner):'')+'</p>'+cards({GDP:transfer?money(transfer.gdp):'Estimated',Population:transfer?fmt(transfer.pop):'Estimated'})+group(btn('country:'+owner,'Current government'),btn('executiveLedger','Transfer history'),btn('focus:'+k+':'+i,'Locate'))+'</article>';
   return (
+    (occupied?'<p class="red">Temporary occupation by '+name(occupied.owner)+'</p>':'') +
     (own
       ? group(
           btn('tour:' + i, 'Tour city'),

@@ -1,1 +1,55 @@
-(()=>{const menu=document.createElement('dialog');menu.id='campaignLobby';document.body.append(menu);const style=document.createElement('style');style.textContent='#campaignLobby{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;overflow:auto;padding:clamp(24px,6vw,100px);border-radius:0;background:radial-gradient(ellipse at top right,#253c50,#0b1420 65%);border:1px solid #a58a60;color:#edf3fa;border-radius:16px}#campaignLobby::backdrop{background:#050b13f5}#campaignLobby h1{font-size:clamp(30px,6vw,62px);letter-spacing:.12em;color:#eac58a;margin:12px 0}#campaignLobby .lobbyActions{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:24px 0}#campaignLobby .lobbySlot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #34475b}#campaignLobby .lobbySlot span{flex:1;min-width:150px}';style.textContent+='body.lobby-open>header,body.lobby-open>nav,body.lobby-open>main{visibility:hidden}#campaignLobby{background-size:cover!important;border:0!important;border-radius:0!important}#campaignLobby .lobbyActions,#campaignLobby #lobbySlots{max-width:760px}#campaignLobby h1{font-size:clamp(42px,9vw,110px)}';document.head.append(style);let speed=45;function leave(){menu.close();document.body.classList.remove('lobby-open');clockSet(speed);queueMap()}function openLobby(){if(busy)return toast('Wait for the current operation');if(modal.open)closeModal();const tutorial=document.getElementById('guideTutorial');if(tutorial?.open)tutorial.close();if(!menu.open)speed=clockSpeed;clockSet(0);document.body.classList.add('lobby-open');menu.innerHTML='<small>EXECUTIVE COMMAND SYSTEM / CAMPAIGN ARCHIVE</small><h1>SOVEREIGN</h1><p>History is yours to write.</p><div id="lobbyCurrent"></div><div class="lobbyActions"></div><h2>Saved campaigns</h2><div id="lobbySlots"></div><small>Campaigns are stored in this browser. Export a save code for backups.</small>';menu.querySelector('#lobbyCurrent').textContent='Current campaign: '+S.name+' · '+date(S.m);const actions=menu.querySelector('.lobbyActions');function button(parent,label,fn,gold=false){const b=document.createElement('button');b.type='button';b.textContent=label;if(gold)b.className='gold';b.onclick=fn;parent.append(b);return b}button(actions,'Continue campaign',leave,true);button(actions,'Start new game',()=>{leave();setup()});button(actions,'Save / import / export',()=>{leave();saveDialog()});button(actions,'Settings',()=>{leave();act('settings')});button(actions,'Tutorial',()=>{leave();const b=[...document.querySelectorAll('header button')].find(x=>x.textContent==='Tutorial');if(b)b.click();else help()});const slots=menu.querySelector('#lobbySlots');for(let i=0;i<3;i++){let a;try{a=JSON.parse(localStorage.getItem('slot'+i))}catch{}const row=document.createElement('div');row.className='lobbySlot';const label=document.createElement('span');label.textContent='Slot '+(i+1)+' · '+(a?a.name+' / '+date(a.m):'Empty');row.append(label);button(row,'Save',()=>{if(a&&!confirm('Overwrite this saved campaign?'))return;try{save();localStorage.setItem('slot'+i,JSON.stringify(S));openLobby()}catch{toast('Storage unavailable')}});button(row,'Load',()=>{if(!a)return;leave();act('read:'+i)}).disabled=!a;button(row,'Delete',()=>{if(a&&confirm('Delete this saved campaign?')){try{localStorage.removeItem('slot'+i);openLobby()}catch{toast('Storage unavailable')}}}).disabled=!a;slots.append(row)}if(!menu.open)menu.showModal()}menu.addEventListener('cancel',e=>{e.preventDefault();leave()});const b=document.createElement('button');b.type='button';b.textContent='Main menu';b.onclick=()=>{save();openLobby()};document.querySelector('header').insertBefore(b,document.getElementById('commandFocus'));openLobby()})();
+(() => {
+  const menu=document.createElement('dialog');menu.id='campaignLobby';document.body.append(menu);
+  let speed=0,custom=null;
+  const button=(parent,label,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;b.className=cls;parent.append(b);return b};
+  const element=(tag,txt,parent,cls='')=>{const e=document.createElement(tag);e.textContent=txt;e.className=cls;parent.append(e);return e};
+  const stored=key=>{try{return JSON.parse(localStorage.getItem(key))}catch{return null}};
+  function reveal(){document.body.classList.remove('lobby-open');document.body.classList.add('campaign-enter');setTimeout(()=>document.body.classList.remove('campaign-enter'),720);clockSet(speed);queueMap();}
+  function leave(){if(menu.open)menu.close();reveal();}
+  function quickStart(){
+    archiveCurrentCampaign();
+    newGame('USA','',0,0,0);
+    firstRun=false;closePanel(false);render();leave();
+  }
+  function customStart(){
+    custom=S;menu.close();setup();
+  }
+  modal.addEventListener('close',()=>{if(custom){const previous=custom;custom=null;if(S===previous)openLobby();else reveal();}});
+  function openLobby(){
+    if(busy)return toast('Wait for the current operation');
+    if(modal.open)closeModal();
+    const tutorial=document.getElementById('guideTutorial');if(tutorial?.open)tutorial.close();
+    if(!menu.open&&!document.body.classList.contains('lobby-open'))speed=clockSpeed;
+    clockSet(0);document.body.classList.add('lobby-open');menu.replaceChildren();
+    const wrap=element('div','',menu,'lobbyWrap'), hero=element('div','',wrap,'lobbyHero');
+    element('small','EXECUTIVE COMMAND SYSTEM',hero,'lobbyKicker');
+    element('h1','SOVEREIGN',hero);
+    element('p','History is yours to write.',hero,'lobbyTagline');
+    element('p',S.name+' · '+date(S.m)+' · '+govs[S.gov],hero,'lobbyCurrent');
+    const actions=element('div','',hero,'lobbyActions');
+    button(actions,'Start new game',quickStart,'gold');
+    button(actions,'Continue campaign',leave);
+    button(actions,'Custom campaign',customStart);
+    button(actions,'Settings',()=>{leave();settings();});
+    button(actions,'Tutorial',()=>{leave();const b=document.querySelector('header button[data-tutorial]');if(b)b.click();else help();});
+    const archive=element('section','',wrap,'lobbyArchive');
+    element('h2','Campaign archive',archive);
+    element('p','Autosaved on this device. Download a backup to keep it anywhere.',archive);
+    for(let i=0;i<3;i++){
+      const a=stored('slot'+i),r=element('div','',archive,'lobbySlot');
+      const name=element('div','',r,'slotName');element('small','SLOT '+(i+1),name);element('b',a?a.name+' · '+date(a.m):'Empty',name);
+      button(r,'Save',()=>{if(a&&!confirm('Replace this manual save?'))return;try{save();localStorage.setItem('slot'+i,JSON.stringify(S));openLobby()}catch{toast('Storage unavailable')}});
+      button(r,'Load',()=>{if(a){leave();restore(JSON.stringify(a));}}).disabled=!a;
+      button(r,'Delete',()=>{if(a&&confirm('Delete this manual save?')){localStorage.removeItem('slot'+i);openLobby()}}).disabled=!a;
+    }
+    const old=stored('sov.previous');
+    if(old){const row=element('div','',archive,'lobbySlot');element('span','Previous campaign · '+old.name+' / '+date(old.m),row);button(row,'Restore',()=>{leave();const current=S;if(restore(JSON.stringify(old)))try{localStorage.setItem('sov.previous',JSON.stringify(current))}catch{}});}
+    const backups=element('div','',archive,'lobbyActions');
+    button(backups,'Download backup',downloadCampaign);
+    button(backups,'Import / export',()=>{leave();saveDialog()});
+    if(!menu.open)menu.showModal();
+  }
+  menu.addEventListener('cancel',e=>{e.preventDefault();leave()});
+  const b=document.createElement('button');b.type='button';b.id='mainMenu';b.textContent='Main menu';b.onclick=()=>{save();openLobby()};document.querySelector('header').insertBefore(b,document.getElementById('commandFocus'));
+  openLobby();
+})();

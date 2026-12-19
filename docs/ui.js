@@ -414,7 +414,7 @@ function setup() {
     'New game',
     group(btn('quick', 'Quick Start', 'gold'), btn('daily', 'Daily challenge')) +
       charFields() +
-      '<p>Begin a 48-month presidency. Starting a new mandate replaces your autosave.</p>' +
+      '<p>Customize your presidency. Your previous campaign is preserved as a recoverable local backup.</p>' +
       select('home', 'Country or territory', countryOpts(S.home)) +
       '<label>Custom country name (optional)<input maxlength="35" id="rename" placeholder="Keep the geographic name"></label>' +
       select(
@@ -450,7 +450,7 @@ function help() {
   firstRun = false;
   popup(
     'Presidential field guide',
-    '<h2>Welcome, President.</h2><p>1. Open the illustrated briefing. Choose a response to the crisis. The default scenario begins in the United States. Select the flag to begin a custom game.</p><p>2. You usually have six orders a month. Stress or poor health can reduce this. Type a command or use a department. Hover a disabled action for its requirement. The lightbulb offers example orders.</p><p>3. Select a country to negotiate. Zoom in or use search for provinces. Orange warnings mark unrest. Use grants, police or negotiations to bring it below 26.</p><p>4. End Turn advances one month. Resolve pending decisions and summits first. Sustain approval and general loyalty through the final month. Win the election or survive under executive rule.</p><p>Use + and − or pinch to zoom. Drag or use arrow keys to pan. Escape closes panels. Press / for the console. Select More for your fortune, research, reports and public events. Survive 12 months to unlock the Orbital race scenario. Campaigns autosave in this browser.</p><p>Fictional simulation. Local commands recognize common orders and can improvise small effects. Set a Claude proxy under Settings for open-ended replies.</p>' +
+    '<h2>Welcome, President.</h2><p>1. Open the illustrated briefing. Choose a response to the crisis. The default scenario begins in the United States. Select the flag to begin a custom game.</p><p>2. You usually have six orders a month. Stress or poor health can reduce this. Type a command or use a department. Hover a disabled action for its requirement. The lightbulb offers example orders.</p><p>3. Select a country to negotiate. Zoom in or use search for provinces. Orange warnings mark unrest. Use grants, police or negotiations to bring it below 26.</p><p>4. End Turn advances one month. Resolve pending decisions and summits first. Sustain approval and general loyalty through the final month. Win the election or survive under executive rule.</p><p>Use + and − or pinch to zoom. Drag or use arrow keys to pan. Escape closes panels. Press / for the console. Select More for your fortune, research, reports and public events. Survive 12 months to unlock the Orbital race scenario. Campaigns autosave in this browser.</p><p>Fictional simulation. Try a compound order such as “Set income tax to 22% and fund healthcare with $12 billion.” The local planner applies supported operations; optional Claude proposals use the same validated operations. Unsupported orders can become explicit policy reviews.</p>' +
       group(btn('dismiss', 'Understood', 'gold'), btn('setup', 'New game')),
   );
 }
@@ -479,8 +479,9 @@ function saveDialog() {
       '<p>Autosave is ' +
       (save() ? 'active' : 'unavailable here') +
       '. Export a code before changing devices or starting over. Only load codes you created.</p><textarea id="code" rows="5" aria-label="Save code" placeholder="Paste an exported save code here"></textarea>' +
-      group(btn('export', 'Export code', 'gold'), btn('import', 'Load code'), btn('setup', 'New game')),
+      group(btn('export', 'Export code', 'gold'), btn('import', 'Load code'), btn('downloadSave','Download JSON'),btn('uploadSave','Import JSON'),btn('setup', 'New game')) + '<input id="saveFile" type="file" accept="application/json,.json" hidden>',
   );
+  const file=$('#saveFile');if(file)file.onchange=()=>importCampaignFile(file.files?.[0]);
 }
 function legacy() {
   const s = S.s,

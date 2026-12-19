@@ -3,10 +3,10 @@
 function chooseStation(i = null, k = '') {
   let units = S.units
     .map((u, j) => [j, catalog[u.id][0] + ' · ' + locName(u.loc)])
-    .filter(([j]) => S.units[j].id !== 24);
+    .filter(([j]) => S.units[j].id !== 24 && !S.units[j].transit);
   let locations = [
     ['base', 'Home base'],
-    ...S.regions.map((r, j) => [S.home + '.' + j, r.n]),
+    ...S.regions.map((r, j) => [S.home + '.' + j, r.n]).filter((_,j)=>ownRegion(j)),
     ...ids.filter((x) => x !== S.home).map((x) => [x, raw(x)]),
   ];
   popup(
@@ -26,6 +26,13 @@ function act(token) {
     j = Number(b),
     s = S.s,
     h = S.home;
+  if(a==='executiveConfirm')return commitExecutive();
+  if(a==='executiveLedger')return executiveLedger();
+  if(a==='sandboxPanel')return sandboxPanel();
+  if(a==='mediaCenter')return document.getElementById('mediaButton')?.click();
+  if(a==='realNews')return document.getElementById('externalNews')?.click();
+  if(a==='downloadSave')return downloadCampaign();
+  if(a==='uploadSave')return document.getElementById('saveFile')?.click();
   if (handleExtra(a, k, b, i, j)) return;
   if (a === 'dismiss') {
     closeModal();
@@ -68,6 +75,7 @@ function act(token) {
     return;
   }
   if (a === 'start') {
+    archiveCurrentCampaign();
     newGame(
       $('#home').value,
       $('#rename').value,
@@ -230,6 +238,7 @@ function act(token) {
   if (a === 'local') return intervene(i, j);
   if (a === 'policy') return enact();
   if (a === 'fund') {
+    if(!ownRegion(i))return toast('Region is no longer under your administration');
     let v = clamp(int(+$('#fund' + i).value), 0, 10);
     if (!spend()) return;
     S.regions[i].budget = v;
@@ -282,6 +291,7 @@ function act(token) {
     return finish('Research milestone reached');
   }
   if (a === 'upgrade' || a === 'retire') {
+    if(S.units[i]?.transit)return toast('Wait for formation arrival');
     let u = S.units[i];
     if (!spend(a === 'upgrade' ? 8 : 0)) return;
     if (a === 'upgrade') {
@@ -456,4 +466,4 @@ if (innerWidth < 600) {
   $('#order').placeholder = 'Issue a command…';
 }
 render();
-clockSet(45);
+clockSet(0);

@@ -24,6 +24,7 @@ function peace(w) {
       62,
     );
   for (let r of S.regions) if (w.p.includes(r.occupied)) r.occupied = '';
+  const e=executiveState();for(const [key,o] of Object.entries(e.occupations))if(w.p.includes(o.owner)&&w.p.includes(key.split(':')[0]))delete e.occupations[key];
   S.wars.splice(S.wars.indexOf(w), 1);
   notice(w.p.map(raw).join(' and ') + ' sign a settlement', w.p, true);
 }
@@ -138,7 +139,7 @@ function diplomacy(k, i, confirmWar = false) {
 const tactics = ['Invade', 'Defend', 'Blockade', 'Bomb', 'Covert ops', 'Ceasefire', 'Negotiate peace'];
 function battleReason(k, i) {
   let b = [0, 0, 1, 2, 0][i];
-  return i < 5 && !S.units.some((u) => u.b === b && (u.loc === k || u.loc === 'base'))
+  return i < 5 && !S.units.some((u) => !u.transit && u.b === b && (u.loc === k || u.loc === 'base'))
     ? 'No available ' + branches[b] + ' formation'
     : reason([9, 4, 7, 8, 5, 1, 4][i], 'battle' + k);
 }
@@ -157,7 +158,7 @@ function battle(k, i) {
     return finish('Hostilities ended · ' + raw(k), [k, S.home], true);
   }
   let b = [0, 0, 1, 2, 0][i],
-    available = S.units.filter((u) => u.b === b && (u.loc === k || u.loc === 'base'));
+    available = S.units.filter((u) => !u.transit && u.b === b && (u.loc === k || u.loc === 'base'));
   let force =
     (((sum(available.map((u) => unitPower(u) * (u.loc === k ? 1.5 : 1))) * (S.tech + 3)) / 10) *
       (s.supply + s.morale)) /
@@ -177,7 +178,8 @@ function battle(k, i) {
   if (win && i !== 1) damageRegion(k, dice(atlas[k].a.length), 5 + dice(12));
   if (!win && i === 0) damageRegion(S.home, dice(S.regions.length), 6);
   let delta = win ? 12 + dice(17) : -9 - dice(9);
-  w.score += dir * delta;
+  w.score = clamp(w.score + dir * delta,-110,110);
+  recordOccupation(w);
   available.forEach((u) => {
     u.hp = clamp(u.hp - (win ? 4 : 14), 5, 100);
     u.m = clamp(u.m + (win ? 4 : -9));
@@ -288,13 +290,15 @@ function foreignMonth() {
       dir = a === h ? 1 : -1;
     if (own) {
       let pressure = sum(S.world[k].force) / (s.strength + 1);
-      w.score += dir * (w.cover ? 6 : int(clamp(3 - 6 * pressure - dice(6), -25, 2)));
+      w.score = clamp(w.score + dir * (w.cover ? 6 : int(clamp(3 - 6 * pressure - dice(6), -25, 2))),-110,110);
+      recordOccupation(w);
       w.cover = false;
       change({ supply: -3, cash: -4, approval: -1 });
       marketMove(3, 5);
       if (w.score * dir <= -100) {
-        S.ending = 'Invaded after a lost war';
-        return;
+        change({approval:-12,stability:-10,rep:-8,debt:25});
+        executiveLog('Forced armistice','The administration accepted an unfavorable simulated settlement. Occupations end; economic and political damage persists.','conflict',[k]);
+        peace(w);continue;
       }
       if (w.score * dir >= 100) {
         peace(w);
@@ -349,4 +353,16 @@ function foreignMonth() {
       notice(raw(a) + ' unveils a new satellite program', [a]);
       marketMove(1, 6);
   }
+}
+
+function recordOccupation(w){
+  const h=S.home;if(!w.p.includes(h))return;
+  const progress=Math.abs(w.score),winner=w.score>=0?w.p[0]:w.p[1],loser=w.score>=0?w.p[1]:w.p[0];
+  const e=executiveState(), already=Object.entries(e.occupations).filter(([key,x])=>key.startsWith(loser+':')&&x.owner===winner).length;
+  if(progress<30||already>=Math.min(3,Math.floor(progress/30)))return;
+  const candidates=atlas[loser].a.map((_,i)=>i).filter(i=>regionOwner(loser,i)===loser&&!e.occupations[loser+':'+i]);
+  if(!candidates.length)return;
+  const index=candidates[dice(candidates.length)],key=loser+':'+index;
+  e.occupations[key]={owner:winner,m:S.m};if(loser===h)S.regions[index].occupied=winner;
+  executiveLog('Temporary control changed',atlas[loser].a[index][0]+' is marked as occupied by '+raw(winner)+' in the fictional campaign. Sovereignty remains unchanged pending settlement.','conflict',[winner,loser]);
 }

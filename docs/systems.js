@@ -50,10 +50,10 @@ function initializeSystems(p) {
       .filter((k) => k !== S.home)
       .slice(0, 10),
     player: {
-      n: p.n || 'Alex Morgan',
+      n: cleanLabel(p.n,70) || 'Alex Morgan',
       age: p.age || 45,
       background: p.bg || 0,
-      party: p.party || 'Civic',
+      party: cleanLabel(p.party,70) || 'Civic',
       trait: p.trait || 0,
       health: 95,
       stress: 11,
@@ -151,7 +151,7 @@ function validateSave(a) {
     if (!v) throw Error('Invalid campaign');
   };
   ok(
-    [48, 96, 120, 144].includes(a.term) &&
+    Number.isSafeInteger(a.term) && a.term > 0 && a.term <= a.m + 144 &&
       a.m <= a.term &&
       Number.isInteger(a.rng) &&
       Number.isInteger(a.gov) &&
@@ -177,6 +177,14 @@ function validateSave(a) {
     if (typeof x === 'string') ok(!/<[^>]*>|javascript:/i.test(x));
     else if (x && typeof x === 'object') Object.values(x).forEach(scan);
   }
+  if(a.executive){
+    const e=a.executive;
+    ok(e.version===1 && Number.isSafeInteger(e.serial) && Array.isArray(e.ledger) && e.ledger.length<=100 && Array.isArray(e.offers) && e.offers.length<=100 && Array.isArray(e.initiatives) && e.initiatives.length<=80 && e.territory && e.foreign && e.bilateral && e.occupations && e.likes && Array.isArray(e.posts));
+    for(const [key,x] of Object.entries(e.territory)){const [k,i]=key.split(':');ok(ids.includes(k)&&atlas[k].a[+i]&&ids.includes(x.owner)&&Number.isFinite(x.gdp)&&x.gdp>=0&&Number.isFinite(x.pop)&&x.pop>=0);}
+    for(const o of e.offers){ok(o.operation?.kind==='territory'&&ids.includes(o.operation.origin)&&atlas[o.operation.origin].a[o.operation.index]&&ids.includes(o.operation.to)&&Number.isFinite(o.operation.amount)&&o.operation.amount>=0);}
+    for(const o of e.initiatives)ok(typeof o.name==='string'&&executiveCategories.includes(o.category)&&Number.isFinite(o.budget)&&Number.isInteger(o.remaining));
+  }
+  for(const [key,owner] of Object.entries(a.threads?.territoryOwners||{})){const [k,i]=key.split(':');ok(ids.includes(k)&&atlas[k].a[+i]&&ids.includes(owner));}
   scan(a);
 }
 function checkpoint(turn = false) {

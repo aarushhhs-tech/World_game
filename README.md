@@ -4,16 +4,33 @@ A single-player fictional presidential strategy game in vanilla JavaScript. No n
 
 ## Start a campaign
 
-Open the game from the published site or serve the static folder over HTTP. In the GitHub repository that folder is `docs`. The managed site uses `dist` instead. Start a local test with `python3 -m http.server 8000 --directory docs` and open [localhost](http://localhost:8000/).
+Open the game from [GitHub Pages](https://aarushhhs-tech.github.io/World_game/) or serve `docs` over HTTP: `python3 -m http.server 8000 --directory docs`.
 
-- The default presidency starts in the United States. Select the flag for Quick Start, a daily challenge or a custom president, government, country, seed, scenario and campaign length. Reach month 12 to unlock Orbital race.
-- Open the illustrated decision, choose a response and use up to six orders. End Turn advances one month. A summit, emergency or additional decision can require a response before advancing. Timed scenes pause when closed.
-- Try “Fire my defense minister”, “Declare a national holiday”, “Meet the leader of India”, “Buy tanks”, “Lower taxes”, “Visit California” or “Schedule a meeting with India and buy all their ice cream”. Unrecognized local requests go to a small policy review. Concrete actions require the corresponding game controls. War and nuclear launches have explicit confirmation screens.
-- Click countries, use map search or zoom for regions. The eight overlays include satellite and trade routes. The ten active major powers have additional memory and threat behavior. Other countries use lighter simulation.
-- More opens the full directory, including legislature, courts, research, intelligence, personal finances, factions, media, replay and reports. On narrow screens swipe the department bar and indicators horizontally. The office provides another route to these screens.
-- Use / for the command bar, T for TV, O for the office, P to pause, Space to end a turn and Escape to close a panel. Settings includes sound, speech, volume, text size, reduced motion, color palette and automatic turns. Voices depend on the browser. F8 opens simulation diagnostics. Debug edits mark the score as a test.
-- Autosaves and three manual slots are local to the current origin and browser. Export a code before switching devices or clearing browser data. Treat saves and exported intelligence logs as private, since they contain typed text. Only import your own saves. Undo keeps three order snapshots. Alternate history keeps the last twelve turn snapshots in this session. Local seeded runs are reproducible for the same order sequence. Claude responses are not deterministic.
-- Fiscal balances are in billions. Personal wealth is in millions. Aim for local unrest under 26, supply above 35 and loyalty above 45. Unrest exceeding 84 can turn into civil war. Overseas deployments, pressure and cabinet turnover have lasting costs.
+- **Start new game** immediately starts a United States campaign on the map. **Custom campaign** opens the president, government, country, seed, difficulty, scenario and starting mandate controls. The map remains hidden until you enter the campaign.
+- The current autosave, three manual slots and a previous-campaign backup are browser-local. Download a **JSON backup** or export a save code to transfer across devices. Import only your own files. Campaigns autosave, but clearing browser storage can remove all local copies.
+- Open the illustrated decision and resolve it before advancing time. Time starts paused; Settings can enable automatic months. The campaign can continue through successive elections or executive terms. Save validation supports extended mandates.
+- Use More → **Executive ledger** for persistent actions, territorial treaty decisions, completed initiatives and foreign policy developments. More → Campaign rules selects realistic, sandbox or god mode. Difficulty Sandbox defaults to sandbox mode; other defaults are realistic.
+- Choose a country or province on the map, switch between eight overlays, or use the search and zoom controls. Transferred regions use their new sovereign owner's map color and a flag marker. Temporary wartime occupation is separate from sovereignty and clears on settlement. Formation movements are abstract game-state transitions that take one game month; the map animates in-transit formations and shows stationary formations separately.
+- Media / Pulse is a fictional media center with generated reactions, persistent likes, presidential posts, searchable campaign leaders and hide/show controls for both briefing and ticker. Six simulated TV channel labels have distinctive game commentary and segment switching; they are not actual broadcasts or claims about real outlet positions.
+- Press / for the command bar, T for TV, O for the office, P to pause, Space to advance a month and Escape to close a panel. Display options include large text, reduced motion and color palettes.
+
+## Executive commands and world simulation
+
+The offline planner parses supported orders into **typed transactions**, previews them, validates them, and applies them when authorized. Unsupported creative orders become explicit policy reviews rather than inventing a result. Existing game actions remain available for military, political and other specialist screens. A server-connected model can optionally propose the same allowlisted transaction shapes for unusual civilian orders; no model output is executable JavaScript, and a narration alone does not change policy.
+
+Try these examples:
+
+- `Set income tax to 20% and raise healthcare to $14 billion`
+- `Regulate the stock market` or `Nationalize Civic Bank`
+- `Establish a renewable energy program with $30 billion`
+- `Send $5 billion humanitarian aid to Canada`
+- `Sign a trade agreement with Japan`
+- `Sell Texas to Mexico for $2 trillion`
+- `Review executive ledger`
+
+A paid territorial transfer uses simulated regional GDP and population, purchaser reserves/debt, seller treasury, public approval, legislature, trade/market reaction and relations. Realistic mode queues the agreement for the next monthly diplomatic and domestic review; no territory or cash changes if it is rejected. Sandbox mode can complete fictional ownership changes immediately and can finance expenditures with simulated debt. God mode relaxes constraints. Provincial GDP/population are approximated, not real-world forecasts. Original atlas indices remain stable to preserve saves. Regions purchased from a foreign atlas have ownership, map and economic effects but do not yet gain a complete native local-government panel.
+
+Funded custom programs persist for a specified number of turns and affect appropriate national indicators; the planner models aggregate sectors, not every bespoke asset. Independent foreign countries make lightweight fiscal, stability, investment and trade decisions each month, alongside existing strategic rivals and crisis scenarios. The game uses a synthetic alternate-history world; military progress, borders, media responses and economic figures are fictional abstractions.
 
 ## GitHub Pages
 
@@ -41,7 +58,7 @@ Set the following environment variables on the gateway host.
 
 ## Development and checks
 
-Edit the JSON files in data, then run `node content.cjs` to refresh the committed static bundles. Keep existing array positions stable because saves refer to IDs. New behavior and new technology effects require JavaScript rules. Run `node test.cjs`, `node director-test.cjs` and `node proxy-test.mjs`. The tests require no live API credentials. The first builds every inspector, checks overlays, both choices of all 65 authored decisions and 15 simulated campaigns. The others exercise the client contract, cache, validation, proxy quota and origin checks with mock responses.
+Edit the JSON files in data, then run `node content.cjs` to refresh the committed static bundles. Keep existing array positions stable because saves refer to IDs. New behavior and new technology effects require JavaScript rules. Run `node test.cjs`, `node executive-test.cjs`, `node director-test.cjs` and `node proxy-test.mjs`. The tests require no live API credentials. The first builds every inspector, checks overlays, both choices of all 65 authored decisions and 15 simulated campaigns through fixed turn targets including an extended term. The executive test covers priced territorial offers, acceptance/rejection, connected policies, market effects, initiatives, transit, independent foreign decisions and save compatibility. The others exercise the client contract, cache, validation, proxy quota and origin checks with mock responses.
 
 The code separates campaign state, atlas and map, inspectors, policy, military, diplomacy, politics, international pressure, monthly director, command handling, scenes and rendering. Game screens are stylized SVG and CSS illustrations. City views and tactical maps illustrate simulation state and do not model real cities or military operations in detail.
 

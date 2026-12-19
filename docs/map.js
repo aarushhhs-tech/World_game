@@ -169,9 +169,9 @@ function drawMap() {
   });
   if (z >= 1.55)
     for (const k of ['USA', 'RUS', 'CAN', 'FRA', 'IDN', 'GBR']) if (!detail.includes(k)) detail.push(k);
-  const owners=S.threads.territoryOwners||{};
-  for(const id of Object.keys(owners)){const k=id.split(':')[0];if(!detail.includes(k))detail.push(k);}
-  let key = detail.join() + ':' + region + selected + layer + JSON.stringify(owners);
+  const owners=S.threads.territoryOwners||{}, occupied=executiveState().occupations;
+  for(const id of [...Object.keys(owners),...Object.keys(occupied)]){const k=id.split(':')[0];if(!detail.includes(k))detail.push(k);}
+  let key = detail.join() + ':' + region + selected + layer + JSON.stringify(owners)+JSON.stringify(occupied);
   if (key !== lastDetail) {
     $('#states').innerHTML = detail
       .map((k) =>
@@ -184,7 +184,7 @@ function drawMap() {
                 : layer === 4
                   ? 'hsl(' + (154 - r.unrest * 1.5) + ' 50% 40%)'
                   : landColor(owners[k+':'+i]||k);
-            return '<path data-k="' + k + '" data-i="' + i + '" fill="' + c + '" d="' + a[4] + '"/>';
+            return '<path data-k="' + k + '" data-i="' + i + '" fill="' + (occupied[k+':'+i]?'#bd7e43':c) + '" '+(occupied[k+':'+i]?'style="stroke:#ffe0a1;stroke-width:2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke"':'')+' d="' + a[4] + '"/>';
           })
           .join(''),
       )
@@ -327,7 +327,7 @@ function drawMap() {
   // Abstract game deployment indicators; no real-world operational routing.
   const stationed = new Map();
   for (const unit of S.units) {
-    if (unit.loc === 'base') continue;
+    if (unit.loc === 'base' || unit.transit) continue;
     const key = unit.loc + ':' + unit.b;
     const entry = stationed.get(key) || {loc:unit.loc,b:unit.b,q:0};
     entry.q += unit.q;
@@ -344,12 +344,21 @@ function drawMap() {
     const offset = [(unit.b-1)*19/scale, 18/scale];
     const dest = [p[0]+offset[0],p[1]+offset[1]];
     marker(dest,ico,color,'military:Fleet',label,11,false);
-    if (!pathsDrawn.has(unit.loc)) {
-      pathsDrawn.add(unit.loc);
-      const d = arc(cap,p,color,'7 6',2);
-      if (d && !reduced()) marker(p,ico,color,'military:Fleet','Simulated deployment animation · '+label,12,false,d);
-    }
     if (z < 4) textAt(String(unit.q),...point([dest[0],dest[1]+17/scale]),10,'',true);
+  }
+  for(const u of S.units.filter(u=>u.transit)){
+    const pos=l=>l==='base'?cap:l.includes('.')?atlas[S.home].a[+l.split('.')[1]]?.slice(2,4):atlas[l]?geo(l):null;
+    const from=pos(u.transit.from),to=pos(u.transit.to);if(!from||!to)continue;
+    const color=['#eac58a','#75cfff','#b8aaff'][u.b]||'#eac58a',ico=['shield','ship','jet'][u.b]||'shield';
+    const d=arc(from,to,color,'7 6',2.5);
+    marker(to,ico,color,'military:Fleet',u.q+' formation(s) · arriving '+date(u.transit.arrive),11,true);
+    if(d&&!reduced())marker(to,ico,color,'military:Fleet','Fictional formation movement in progress',12,false,d);
+  }
+  for(const [key,owner] of Object.entries(owners)){
+    const [k,i]=key.split(':'),p=atlas[k]?.a[+i]?.slice(2,4);if(p)marker(p,'flag','#eac58a','region:'+k+':'+i,atlas[k].a[+i][0]+' · Sovereignty transferred to '+raw(owner),12);
+  }
+  for(const [key,o] of Object.entries(occupied)){
+    const [k,i]=key.split(':'),p=atlas[k]?.a[+i]?.slice(2,4);if(p)marker(p,'alert','#ffae60','region:'+k+':'+i,'Temporary simulated occupation · '+raw(o.owner),10,true);
   }
   if (z < 2.2) {
     marker(cap, 'star', '#ffda83', 'country:' + h, raw(h) + ' • Seat of government', 13, true);

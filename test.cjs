@@ -15,6 +15,8 @@ let ctx = vm.createContext({
   Date,
 });
 for (let [, file] of fs.readFileSync(base + 'index.html', 'utf8').matchAll(/<script src="(.*?)"/g)) {
+  file=file.split('?')[0];
+  if(['lobby.js','handbook.js','dispatch-art.js','media-center.js'].includes(file))continue;
   let code = fs.readFileSync(base + file, 'utf8');
   if (file === 'actions.js') code = code.split(/document\.addEventListener\(['"']click/)[0];
   vm.runInContext(code, ctx, { filename: file });
@@ -32,20 +34,21 @@ let turns=0,ends={},longest=0;
 for(let n=0;n<15;n++){
  newGame(['USA','DEU','IND','CHN','LUX'][n%5],'',0,n<5?0:n%8,[3,0,1,0,2][n%5],{seed:77+n,term:n===0?120:48});
  let limit=0;
- while(!S.ending){
-  assert(++limit<150);
+ const target=n===0?132:48;
+ while(S.m<target){
+  assert(++limit<target*4);
   if(S.summit>=0)vote(dice(3));
   if(S.crisis)resolveCrisis(0);
   if(S.dyn)resolveDynamic(dice(2));
   if(S.events.length)answer(dice(2));
-  if(S.ending)break;
+  if(S.ending)S.ending='';
   if(n===0){
    for(let k of S.agents)if(war(k))battle(k,6);
    for(let [i,r] of S.regions.entries())if(r.problem&&S.ap>2)intervene(i,0);
    if(S.ap>0&&S.s.approval<75)act('campaign');
    S.policy.health=14;S.policy.welfare=11;S.policy.police=10;S.policy.reg=60;
   }
-  for(let i=0;i<2&&!S.ending;i++){
+  for(let i=0;i<2;i++){
    let r=S.regions.findIndex(x=>x.problem);
    if(r>=0&&dice(2))intervene(r,pick([0,1,2,5,8,10]));
    else act(pick(['campaign','debate','rest','spin:2','spyCost:4','research:0:0','pander:0','stock:0:3','goods:'+dice(7)+':0']));
@@ -59,7 +62,7 @@ for(let n=0;n<15;n++){
  longest=Math.max(longest,S.m);ends[S.ending]=(ends[S.ending]||0)+1;
  console.log(n,S.m,S.ending);
 }
-console.log(turns,'turns, longest campaign',longest,ends);assert(turns>=100);assert(longest>=100);
+console.log(turns,'turns, longest campaign',longest,ends);assert(turns>=100);assert(longest>=130);
 `,
   ctx,
 );

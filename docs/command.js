@@ -28,6 +28,7 @@ function cleanAI(r) {
     'feasible',
     'clarify',
     'worldChanges',
+    'operations',
   ]);
   requireShape(
     Array.isArray(r.dialogue) &&
@@ -71,6 +72,7 @@ function cleanAI(r) {
     spawnEvents: r.spawnEvents.slice(0, 1).map((t) => str(t, 100)),
     followUpOptions: r.followUpOptions.map((t) => str(t, 120)),
     feasible: r.feasible,
+    operations: Array.isArray(r.operations) && r.operations.length ? cleanExecutiveOps(r.operations) : [],
     worldChanges: Array.isArray(r.worldChanges) ? r.worldChanges.slice(0, 8).map(x => { exact(x, ['name','status','detail']); return {name:str(x.name,100),status:str(x.status,40),detail:str(x.detail,400)}; }) : [],
   };
 }
@@ -255,7 +257,11 @@ async function requestBrief(text, k, i, context = '') {
     memory: S.memory.slice(0, 8),
     customWorld: (S.threads.sandbox || []).slice(-20),
     customEntities: (S.threads.sandboxEntities || []).slice(-20),
-    sandboxMode: S.threads.sandboxMode?.[0]?.[1] || 'sandbox',
+    sandboxMode: campaignMode(),
+    initiatives: executiveState().initiatives.slice(-10),
+    territory: Object.entries(executiveState().territory).slice(-12),
+    policies: S.policy,
+    planKinds: executiveKinds,
     recentOrders: S.aiLog.slice(0, 6).map(a => [a.input, a.result?.narration]),
     promises: S.favors,
     actor: context === 'world' ? agentPacket() : context ? npcName(context) : S.player.n,
@@ -468,35 +474,14 @@ function applyEffects(e) {
     settle(r);
   }
 }
-function territoryOrder(text) {
- const t=text.toLowerCase();
- if(!/^(?:i want to |please )?(?:take over|annex|occupy|conquer|capture|invade|return|sell|transfer)\b/.test(t))return false;
- const entries=ids.flatMap(k=>atlas[k].a.map((a,i)=>[k+':'+i,a[0]]));
- const exact=entries.filter(([id,n])=>(' '+t.replace(/[^a-z0-9 ]/g,' ')+' ').includes(' '+n.toLowerCase()+' '));
- if(!exact.length)return false;
- const country=targetFor(t);
- const candidates=exact.filter(x=>!country||x[0].startsWith(country+':'));
- const chosen=(candidates.length?candidates:exact).sort((a,b)=>b[1].length-a[1].length);
- if(chosen.length>1&&chosen[0][1].length===chosen[1][1].length){toast('Specify the state and its country.');return true;}
- const [key,label]=chosen[0], [origin,index]=key.split(':');
- S.threads.territoryOwners ||= {};
- const old=S.threads.territoryOwners[key]||origin;
- const returning=/^return\b/.test(t), selling=/^(sell|transfer)\b/.test(t);
- const owner=returning?origin:selling?country:S.home;
- if(!owner||owner===old){toast('No territorial change requested or region already controlled.');return true;}
- if(selling&&old!==S.home){toast('You do not control that region.');return true;}
- const mode=S.threads.sandboxMode?.[0]?.[1]||'realistic';
- if(mode==='realistic'){notice('Territorial proposal: '+label+' to '+raw(owner)+' · requires settlement',[origin,owner],true);save();render();toast('Territorial proposal recorded; switch to sandbox for direct ownership changes.');return true;}
- checkpoint();
- S.threads.territoryOwners[key]=owner;
- notice(label+' transferred from '+raw(old)+' to '+raw(owner),[old,owner],true);
- if(mode!=='god'){if(old!==S.home)relations(old,-12);change({approval:2,stability:-2});}
- syncWorld();save();render();toast(label+' is now controlled by '+raw(owner));return true;
-}
 async function issue(text, context = '') {
   text = text.trim().slice(0, 600);
   if (!text || busy || S.ending) return;
-  if (!context && territoryOrder(text)) { $('#order').value=''; return; }
+  if (!context) {
+    if (/^(?:show|open|review|view) (?:the )?(?:executive ledger|orders ledger|initiatives|territorial treaties)$/i.test(text)) return executiveLedger();
+    const plan = localExecutivePlan(text);
+    if (plan) return previewExecutive(plan,text);
+  }
   if (
     /give (me|myself)|win (the )?game|infinite money|unlimited cash|set (my )?(approval|wealth)|free nukes/i.test(
       text,
@@ -511,7 +496,7 @@ async function issue(text, context = '') {
   if (!context && /^(clock:|turn$|save$|settings$|zoom:)/.test(direct)) { $('#order').value=''; return act(direct); }
   if (!context && /^(open|show|view) (the )?(world )?sandbox$/.test(t) && typeof sandboxPanel==='function') { $('#order').value=''; return sandboxPanel(); }
   const modeMatch = !context && t.match(/^(?:switch to|enable|enter|set mode to) (realistic|sandbox|god)(?: mode)?$/);
-  if (modeMatch && typeof sandboxState==='function') { checkpoint(); sandboxState(); S.threads.sandboxMode=[['mode',modeMatch[1]]]; save(); $('#order').value=''; return toast('Mode: '+modeMatch[1]); }
+  if (modeMatch && typeof sandboxState==='function') { checkpoint(); sandboxState(); S.threads.sandboxMode=[['mode',modeMatch[1]]]; save(); render(); $('#order').value=''; return toast('Mode: '+modeMatch[1]); }
   let match = t.match(/\$?\s*([\d,.]+)\s*(trillion|billion|million|[btm])\b/),
     cost = context
       ? 0
@@ -550,6 +535,11 @@ async function issue(text, context = '') {
   if (r.clarify)
     return popup('Clarification', '<p>' + esc(r.clarify) + '</p>' + btn('clarify', 'Revise order'));
   if (!r.feasible) return responseDialog(r, 'Order declined');
+  if (!context && !direct && r.operations?.length) return previewExecutive({operations:r.operations,source:'AI-proposed, engine-validated plan'},text);
+  if (!context && !direct && endpoint && !r.failed && !r.operations?.length) return previewExecutive({operations:[{kind:'review',name:cleanLabel(text,100),category:classifyInitiative(text)}],source:'AI briefing · no executable operation proposed',note:r.narration},text);
+  if (!context && !direct && (!endpoint || r.failed) && /limited policy review|custom presidential directive registered/i.test(r.narration+' '+r.newsHeadline)) {
+    return previewExecutive({operations:[{kind:'review',name:cleanLabel(text,100),category:classifyInitiative(text)}],source:'Local planner · needs clarification'},text);
+  }
   if (direct) {
     notice(r.newsHeadline, [S.home, ...(k ? [k] : [])]);
     act(direct);

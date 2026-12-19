@@ -16,6 +16,8 @@ function hub() {
     group(
       btn('setup', 'New game'),
       btn('office', 'Office'),
+      btn('executiveLedger','Executive ledger'),
+      btn('sandboxPanel','Campaign rules'),
       btn('fortune', 'My Fortune'),
       btn('tv', 'Watch TV'),
       btn('tour:0', 'City tour'),
@@ -26,7 +28,8 @@ function hub() {
     group(
       btn('assembly', 'Legislature & courts'),
       btn('people', 'People & factions'),
-      btn('media', 'Press & social media'),
+      btn('mediaCenter', 'Media / Pulse'),
+      btn('realNews','External news'),
       btn('resources', 'Resources & trade'),
       btn('science', 'Research & space'),
       btn('security', 'Cyber & espionage'),

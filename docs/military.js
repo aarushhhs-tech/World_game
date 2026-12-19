@@ -17,6 +17,12 @@ function milMonth() {
   let supply = S.policy.defense - upkeep();
   change({ supply: clamp(supply - 4, -6, 3), morale: supply < 1 ? -4 : 1, loyalty: supply < 0 ? -3 : 0.5 });
   for (let u of S.units) {
+    if(u.transit && u.transit.arrive<=S.m){
+      const dest=u.transit.to;
+      u.loc=dest;delete u.transit;
+      if(dest.includes('.')){const i=+dest.split('.')[1];if(ownRegion(i)){S.regions[i].unrest=clamp(S.regions[i].unrest-9);S.regions[i].app=clamp(S.regions[i].app-4);}else u.loc='base';}
+      executiveLog('Formation arrived',u.q+' '+catalog[u.id][0]+' formation(s) now stationed at '+locName(u.loc)+'.','deployment',ids.includes(dest)?[dest]:[]);
+    }
     u.hp = clamp(u.hp + (u.loc === 'base' ? 6 : -1), 10, 100);
     u.m = clamp(int(u.m + (S.s.morale - u.m) * 0.15));
   }
@@ -41,20 +47,16 @@ function buy(id, build = false) {
 }
 function deploy(i, l) {
   let u = S.units[i];
-  if (!u || u.id === 24 || l === u.loc) return toast('Choose a different station.');
+  if (!u || u.id === 24 || u.transit || l === u.loc || (l.includes('.')&&!ownRegion(+l.split('.')[1]))) return toast('Choose a different station.');
   if (!spend(2)) return;
   if (u.patrol != null) {
     S.blocks = S.blocks.filter((v) => v !== u.patrol);
     delete u.patrol;
   }
-  u.loc = l;
-  adjust('supply', -2);
-  if (l.includes('.')) {
-    let r = S.regions[+l.split('.')[1]];
-    r.unrest = clamp(r.unrest - 9);
-    r.app = clamp(r.app - 4);
-  } else if (l !== 'base' && !ally(S.home, l)) relations(l, -6);
-  finish(catalog[u.id][0] + ' deployed · ' + locName(l));
+  u.transit={from:u.loc,to:l,depart:S.m,arrive:S.m+1};
+  adjust('supply',-2);
+  if(!l.includes('.')&&l!=='base'&&!ally(S.home,l))relations(l,-6);
+  finish(catalog[u.id][0]+' in transit · '+locName(l)+' · arrives '+date(S.m+1));
 }
 function military() {
   let s = S.s;
@@ -122,14 +124,14 @@ function military() {
                 ' · Lv ' +
                 u.lvl +
                 '</b><p>' +
-                esc(locName(u.loc)) +
+                esc(u.transit?'In transit to '+locName(u.transit.to)+' · ETA '+date(u.transit.arrive):locName(u.loc)) +
                 ' · Condition ' +
                 u.hp +
                 '% · Morale ' +
                 u.m +
                 '%</p>' +
                 group(
-                  u.id !== 24 ? btn('station:' + i, 'Deploy $2B', '', reason(2)) : '',
+                  u.id !== 24 ? btn('station:' + i, 'Deploy $2B', '', u.transit?'In transit':reason(2)) : '',
                   btn('upgrade:' + i, 'Upgrade $8B', '', u.lvl >= 4 ? 'Maximum level' : reason(8)),
                   btn('retire:' + i, 'Retire one', '', reason()),
                 ) +

@@ -101,7 +101,7 @@ function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profil
     seed: rngState,
     rng: rngState,
     home,
-    name: nm.trim().slice(0, 35) || atlas[home].n,
+    name: cleanLabel(nm,35) || atlas[home].n,
     gov,
     scenario,
     level,
@@ -208,6 +208,7 @@ function newGame(home = 'USA', nm = '', gov = 0, scenario = 0, level = 0, profil
       r.unrest = 36 + dice(25);
     }
   initializeSystems(profile);
+  executiveState();
   equip(mil);
   let pair = ['SDN', 'SDS', 'ETH'].filter((k) => k !== home).slice(0, 2);
   startWar(...pair);
@@ -267,7 +268,7 @@ function notice(t, ks = [], major = false) {
     let item = S.log.pop();
     S.summary = (S.summary + ' • ' + item.t).slice(-420);
   }
-  if (major) S.decisions.unshift([S.m, String(t).slice(0, 240)]);
+  if (major) { S.decisions.unshift([S.m, String(t).slice(0, 240)]); if(S.decisions.length>600)S.decisions.length=600; }
 }
 function newsFor(k) {
   return (
@@ -334,6 +335,7 @@ function finish(t, ks = [S.home], major = false) {
   introScenes(t);
 }
 function localReason(i, j) {
+  if(!ownRegion(i))return 'Region is no longer under your administration';
   return j === 3 && !S.units.some((u) => u.b === 0 && u.loc === 'base')
     ? 'No army unit at base'
     : reason(localActs[j][1], 'l' + i + j);
@@ -379,6 +381,7 @@ function unrestMonth() {
     hard = S.level === 1,
     crises = 0;
   for (let [i, r] of S.regions.entries()) {
+    if(!ownRegion(i)) continue;
     const garrison = S.units.some((u) => u.loc === S.home + '.' + i && u.b === 0);
     r.app = clamp(int(r.app + (s.approval - r.app) * 0.13 + Math.min(2, r.budget) + dice(5) - 2));
     r.unrest = clamp(
@@ -409,7 +412,7 @@ function unrestMonth() {
     }
   }
   if (hard ? S.m % 2 === 1 || dice(4) === 0 : S.m % (S.level === 3 ? 4 : 3) === 1 || dice(9) === 0) {
-    let pool = S.regions.filter((r) => !r.problem);
+    let pool = S.regions.filter((r,i) => !r.problem && ownRegion(i));
     if (pool.length) {
       let r = pick(pool);
       r.problem = pick(problems);
@@ -455,6 +458,7 @@ function month() {
   societyMonth();
   agentMonth();
   historicalMonth();
+  updateExecutiveMonth();
   syncWorld();
   snapshot();
   checkEnd();
@@ -466,7 +470,8 @@ function month() {
       S.voted = S.regions.map((r) =>
         round(clamp(0.55 * r.app + 0.32 * s.approval + 0.13 * (100 - s.rival) + dice(11) - 5 + S.poll)),
       );
-      let win = sum(S.voted.map((v, i) => S.regions[i].share * (v >= 50 ? 1 : 0))) >= 0.5;
+      let voteShare=sum(S.regions.map((r,i)=>ownRegion(i)?r.share:0));
+      let win = sum(S.voted.map((v, i) => ownRegion(i)?S.regions[i].share * (v >= 50 ? 1 : 0):0)) >= voteShare*0.5;
       notice(win ? 'Re-elected for another term' : 'Election defeat · caretaker presidency continues', [S.home]);
       if (win) award('Second mandate');
     }
@@ -488,6 +493,7 @@ function month() {
   else showEvent();
 }
 function encodeSave() {
+  S.rng=rngState;
   return btoa(
     Array.from(new TextEncoder().encode(JSON.stringify(S)), (b) => String.fromCharCode(b)).join(''),
   );
@@ -531,7 +537,7 @@ function loadSave(data) {
   for (let k of historyKeys)
     if (!Array.isArray(a.history[k]) || !Number.isFinite(a.s[k]) || a.s[k] < 0) throw Error();
   if (
-    a.units.concat(a.queue).some((u) => !catalog[u.id] || u.q < 1 || !validLoc(u.loc)) ||
+    a.units.concat(a.queue).some((u) => !catalog[u.id] || u.q < 1 || !validLoc(u.loc) || (u.transit && (!validLoc(u.transit.from) || !validLoc(u.transit.to) || !Number.isInteger(u.transit.arrive)))) ||
     a.events.some((i) => !events[i]) ||
     a.wars.some((w) => w.p.some((k) => !ids.includes(k)))
   )
@@ -550,5 +556,6 @@ function loadSave(data) {
   S = a;
   S.ending = '';
   if (S.term <= S.m) S.term = S.m + 48;
+  executiveState();
   rngState = S.rng;
 }

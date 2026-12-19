@@ -30,23 +30,9 @@ function sceneAction(a, k, b, i, j) {
     case 'tv':
       tv(i || 0);
       break;
-    case 'segment': {
-      let el = $('#screen .studio');
-      if (el) {
-        sceneStep = (sceneStep + 1) % 3;
-        el.innerHTML = stage(
-          art(sceneStep === 1 ? 3 : 1) +
-            '<div class="hosts">' +
-            portrait('anchor' + channel, 8, true) +
-            (sceneStep === 1 ? portrait('guest', -9) : '') +
-            '</div><div class="tvlogo">' +
-            (sceneStep === 1 ? 'Roundtable' : 'Live report') +
-            '</div>',
-          'city',
-        );
-      }
+    case 'segment':
+      tv(channel,tvSegment+1);
       break;
-    }
     case 'narrate':
       settingsState.speech = !(settingsState.speech && sound);
       sound = true;
